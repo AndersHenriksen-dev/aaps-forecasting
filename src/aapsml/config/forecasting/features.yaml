@@ -1,0 +1,20 @@
+# Read by lib/forecasting/features.py.
+lags: 13                   # the latest reading plus 12 earlier ones: 60 minutes of CGM history
+cadence_min: 5             # minutes between CGM readings
+match_tolerance_min: 2.5   # a reading counts for a moment if it is at most this far away
+max_reading_age_min: 10    # no forecast from a latest reading older than this
+windows_min:               # past windows for insulin and carb totals, (start, end) minutes before t0
+  - [0, 30]
+  - [30, 60]
+  - [60, 120]
+  - [120, 240]
+aaps_state:                # AAPS's own state at each loop run, used as features
+  - iob
+  - basal_iob
+  - activity
+  - cob
+  - sensitivity_ratio
+  - target_bg
+episode_gap_min: 90        # carb entries closer than this belong to one episode
+episode_lookback_hours: 6  # an episode counts as current this long after it starts
+episode_bolus_lead_min: 20 # boluses this long before an episode starts count towards it

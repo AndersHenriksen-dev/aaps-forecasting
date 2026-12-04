@@ -1,0 +1,53 @@
+{# Pieces shared by the History page and the history section of each setting's page. #}
+{% macro pct(value) %}{{ '%.1f' % (value * 100) }}%{% endmacro %}
+
+{% macro glucose_head() %}
+<th class="num">Days</th><th class="num">In range</th><th class="num">&lt;3.9</th><th class="num">&lt;3.0</th>
+<th class="num">&gt;10</th><th class="num">&gt;13.9</th><th class="num">Mean</th>
+{% endmacro %}
+
+{% macro glucose_cells(summary) %}
+<td class="num">{{ summary.days }}</td><td class="num">{{ pct(summary.in_range) }}</td><td class="num">{{ pct(summary.below) }}</td>
+<td class="num">{{ pct(summary.very_low) }}</td><td class="num">{{ pct(summary.above) }}</td>
+<td class="num">{{ pct(summary.very_high) }}</td><td class="num">{{ summary.mean }}</td>
+{% endmacro %}
+
+{% macro change_values(rows) %}
+<div class="table-wrap"><table>
+  <thead><tr><th>Setting</th><th>Time</th><th class="num">Before</th><th class="num">Recommended</th><th class="num">Set to</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr>
+      <td>{{ row.setting }}</td>
+      <td style="white-space:nowrap">{{ row.block }}</td>
+      <td class="num">{{ row.before }}</td>
+      <td class="num">{% if row.recommended is none %}<span class="muted">none</span>{% else %}{{ row.recommended }}{% endif %}</td>
+      <td class="num {{ row.direction }}"><strong>{{ row.after }}</strong></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endmacro %}
+
+{# Every settings change with a link to `file` as it was before it. Entries with `rows` belong to a setting's page:
+   empty rows mark a change to other settings, and filled rows link to this setting's values further down. #}
+{% macro changes_table(changes, archives, file) %}
+{% if changes %}
+<p class="muted small">Every settings change, newest first. Each links to this page as it was just before the change.
+<a href="history.html">History</a> has the overview of all changes.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Changed on</th><th>What changed</th><th>This page then</th></tr></thead>
+  <tbody>
+  {% for change in changes %}
+    <tr>
+      <td style="white-space:nowrap">{% if change.rows %}<a href="#{{ change.anchor }}">{{ change.when }}</a>{% else %}{{ change.when }}{% endif %}</td>
+      <td style="min-width:14em">{{ change.what }}{% if change.rows is defined and not change.rows %} <span class="muted">(not this setting)</span>{% endif %}</td>
+      <td style="white-space:nowrap">{% if change.anchor in archives %}<a href="past/{{ change.anchor }}/{{ file }}">open</a>{% else %}<span class="muted">no copy</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p class="muted">No settings changes in the data yet.</p>
+{% endif %}
+{% endmacro %}

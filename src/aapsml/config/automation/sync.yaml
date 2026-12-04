@@ -1,0 +1,4 @@
+# Read by lib/automation/sync.py. Files are in the data folder (the parent of the raw mirror).
+stale_hours: 6                   # warn when the newest reading or loop run is older than this
+log_file: sync.log
+last_success_file: last_sync_ok  # time of the last successful sync; failed runs don't update it

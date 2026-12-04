@@ -1,0 +1,9 @@
+group,rise,sd,baseline_mae
+Reading age,-0.0021,0.0009,1.3789
+Recent change (deltas),0.018,0.0025,1.3789
+Boluses,0.0226,0.0014,1.3789
+Carbs,0.0319,0.0037,1.3789
+Time of day,0.0779,0.0032,1.3789
+Delivered and net basal,0.127,0.0043,1.3789
+AAPS IOB/COB/autosens,0.1621,0.0052,1.3789
+CGM history,0.5504,0.0123,1.3789

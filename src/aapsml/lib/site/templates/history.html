@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "macros.html" import glucose_head, glucose_cells, change_values %}
+{% block title %}History | {{ title }}{% endblock %}
+{% block main %}
+<h1>Settings history</h1>
+<p class="muted">Every change to the profile (targets, basal, ISF, carb ratio) and to the tracked preferences (SMB and UAM
+switches, max IOB, max basal, autosens limits, algorithm). Each change starts a new period, and the other pages use the
+latest period with at least 2 days of data. Each row is one period, with its glucose until the next change. Targets: in range over 70%,
+below 3.9 under 4%, below 3.0 under 1%, above 10 under 25%, above 13.9 under 5%.</p>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>From</th><th>What changed</th>{{ glucose_head() }}</tr></thead>
+  <tbody>
+  {% for period in history.periods %}
+    <tr>
+      <td style="white-space:nowrap">{{ period.when }}</td>
+      <td style="min-width:16em">{% if period.anchor %}<a href="#{{ period.anchor }}">{{ period.what }}</a>{% else %}<span class="muted">{{ period.what }}</span>{% endif %}</td>
+      {{ glucose_cells(period.summary) }}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+<p class="muted small">A period shorter than 14 days, the minimum the consensus asks for, can still move a lot.</p>
+
+{% if history.applied %}
+<h2>Changes applied from the AAPS app</h2>
+<p class="muted small">Profile changes made with "Review and apply" in the app's settings review. Every change, made
+there or anywhere else, is also in the tables above.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>When</th><th>Change</th></tr></thead>
+  <tbody>
+  {% for change in history.applied %}
+    <tr><td style="white-space:nowrap">{{ change.when }}</td><td>{{ change.note }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
+
+{% if history.changes %}
+<h2>Each change</h2>
+<p class="muted small">"Recommended" is what today's rules recommend from the data of the period before the change, so the
+rules can be judged against what followed; "none" means too little evidence, or no rule for that setting. Max IOB, max
+basal and the SMB switches are recorded from the AAPS build that logs them onwards.</p>
+{% for change in history.changes %}
+<details id="{{ change.anchor }}"{% if loop.first %} open{% endif %}>
+  <summary>{{ change.when }}</summary>
+  {% if change.anchor in archives %}<p class="small"><a href="past/{{ change.anchor }}/index.html">See the site as it was before this change</a></p>{% endif %}
+  {{ change_values(change.rows) }}
+</details>
+{% endfor %}
+{% endif %}
+{% endblock %}

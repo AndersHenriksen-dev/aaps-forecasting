@@ -1,0 +1,6 @@
+# Read by lib/forecasting/lows.py.
+windows_min: [30, 60]            # warn of a low within this many minutes
+min_window_coverage: 0.5         # need readings for at least half the window to say whether a low happened
+quantiles: [0.1, 0.5, 0.9]       # low, middle and high percentile of the quantile forecasts
+target_coverage: 0.8             # the 10-90 range should hold 80% of outcomes
+calibration_fraction: 0.2        # the latest 20% of the training period calibrates the conformal widening

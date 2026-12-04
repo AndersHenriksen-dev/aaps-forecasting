@@ -1,0 +1,22 @@
+# Read by lib/settings/preferences.py: the AAPS preferences tracked over time, and where each one is recorded.
+# source "configuration": AAPS's configuration snapshot in devicestatus, uploaded at start-up and after some changes.
+# source "loop": a column of the loop table, from each loop run's log (`pref_*` come from the AAPS fork's PREFS line).
+min_hold_minutes: 60  # a new value counts as a change only once it has held this long; shorter flips are noise
+preferences:
+  algorithm: {label: "algorithm", tab: smb, source: configuration, key: aps}
+  dynamic_isf: {label: "dynamic ISF", tab: isf, source: configuration, key: apsConfiguration.use_dynamic_sensitivity}
+  autosens_min: {label: "autosens min", tab: autosens, source: configuration, key: sensitivityConfiguration.autosens_min}
+  autosens_max: {label: "autosens max", tab: autosens, source: configuration, key: sensitivityConfiguration.autosens_max}
+  smoothing: {label: "glucose smoothing", tab: null, source: configuration, key: smoothing}
+  smb_allowed: {label: "SMB allowed", tab: smb, source: loop, key: smb_allowed}
+  smb_always: {label: "SMB always", tab: smb, source: loop, key: pref_smb_always}
+  smb_with_cob: {label: "SMB with COB", tab: smb, source: loop, key: pref_smb_with_cob}
+  smb_after_carbs: {label: "SMB after carbs", tab: smb, source: loop, key: pref_smb_after_carbs}
+  smb_minutes: {label: "max minutes of basal for SMB", tab: smb, source: loop, key: pref_smb_minutes}
+  uam_smb_minutes: {label: "max minutes of basal for UAM SMB", tab: smb, source: loop, key: pref_uam_smb_minutes}
+  smb_interval: {label: "SMB interval (min)", tab: smb, source: loop, key: pref_smb_interval}
+  uam: {label: "UAM", tab: smb, source: loop, key: pref_uam}
+  # The values set in the preferences: the constrained limits (pref_max_iob, pref_max_basal) follow the scheduled
+  # basal through the day, so they would look like a change at every basal block.
+  max_iob: {label: "max IOB (U)", tab: max_iob, source: loop, key: pref_max_iob_setting}
+  max_basal: {label: "max basal (U/h)", tab: max_basal, source: loop, key: pref_max_basal_setting}

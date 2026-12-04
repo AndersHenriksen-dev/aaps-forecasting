@@ -1,0 +1,18 @@
+# Read by lib/dosing/shadow.py. The shadow controller never controls a pump; these settings only shape the comparison.
+controller: learned          # the kill switch: "oref" hands every decision back to oref
+decision_interval_min: 30    # each decision is a temp basal of this length, like AAPS's
+max_basal_u_per_h: 4.0       # match AAPS's maxSafeBasal (4 U/h in this data)
+max_iob_u: 8.0               # match AAPS's max IOB (8 U in this data); no basal above schedule beyond it
+safety_floor_mmol: 2.2       # oref's guard is halfway between the target and this floor (40 mg/dL)
+guard_quantile: 0.1          # the guard uses the 10th-percentile forecast, not the middle one
+guard_horizons: [30, 60]     # minutes ahead the guard looks
+max_reading_age_min: 10      # fall back when the latest reading is older than this
+plausible_mmol: [2.2, 22.2]  # fall back when any forecast is outside this range (the CGM's and oref's limits)
+recent_hours: 6              # judge the model on its own 30-minute forecasts from this long back
+max_recent_mae: 2.0          # fall back when those forecasts were off by more than this on average (mmol/L)
+min_recent_forecasts: 12     # and when fewer than this many have known outcomes yet
+agree_within_u_per_h: 0.25   # two temp basals this close count as the same decision
+max_smb_basal_minutes: 30   # an SMB is at most this many minutes of scheduled basal (AAPS's default)
+smb_fraction: 0.5            # an SMB gives this share of the insulin required, as oref does
+smb_increment: 0.05          # SMBs are rounded down to the pump's bolus step (Omnipod Dash: 0.05 U)
+smb_guard_margin_mmol: 0.5   # no SMB unless the cautious forecasts stay this far above target (see learned_smbs)

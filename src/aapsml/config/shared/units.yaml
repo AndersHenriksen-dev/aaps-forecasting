@@ -1,0 +1,4 @@
+# Read by lib/shared/units.py.
+mgdl_per_mmol: 18.0   # the factor AAPS uses
+low: 3.9              # mmol/L: hypoglycaemia threshold (70 mg/dL), used for "low" everywhere
+high: 10.0            # mmol/L: upper end of the 3.9-10.0 time-in-range target (180 mg/dL)

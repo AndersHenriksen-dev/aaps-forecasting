@@ -1,0 +1,19 @@
+measure,unit,value
+decisions,all loop runs in the test period,5761.0
+learned controller decides,share of decisions,0.98
+fallback: forecast outside physiological limits,share of decisions,0.0
+fallback: recent forecasts too inaccurate,share of decisions,0.017
+fallback: too few recent forecasts to judge,share of decisions,0.003
+agrees with oref,"within 0.25 U/h, when learned decides",0.287
+"mean temp basal, oref",U/h,0.576
+"mean temp basal, learned","U/h, when learned decides",0.849
+learned would give an SMB,"share of decisions, when learned decides",0.097
+mean learned SMB,"U, when it would give one",0.183
+before a low within 60 min,moments not yet low,487.0
+  oref below schedule,share of those moments,0.692
+  learned below schedule,share of those moments,0.68
+  learned would give an SMB,share of those moments,0.0
+before a high within 120 min,moments not yet high,845.0
+  oref above schedule,share of those moments,0.219
+  learned above schedule,share of those moments,0.525
+  learned would give an SMB,share of those moments,0.129

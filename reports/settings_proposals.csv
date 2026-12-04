@@ -1,0 +1,14 @@
+setting,block,current,evidence,estimate,proposed,change,basis
+basal (U/h),00:00-05:00,0.5,253 h fasting,0.8367879226417576,0.6,0.19999999999999996,AAPS delivered 1.67x the schedule while fasting
+basal (U/h),05:00-09:00,0.45,251 h fasting,1.0462961734863054,0.5,0.11111111111111116,AAPS delivered 2.33x the schedule while fasting
+basal (U/h),09:00-13:00,0.4,104 h fasting,0.7008158694608863,0.45,0.125,AAPS delivered 1.75x the schedule while fasting
+basal (U/h),13:00-17:00,0.4,23 h fasting,0.7243243243243246,0.45,0.125,AAPS delivered 1.81x the schedule while fasting
+basal (U/h),17:00-20:00,0.4,42 h fasting,1.1791041831097082,0.45,0.125,AAPS delivered 2.95x the schedule while fasting
+basal (U/h),20:00-22:00,0.4,20 h fasting,0.795802161263508,0.45,0.125,AAPS delivered 1.99x the schedule while fasting
+basal (U/h),22:00-24:00,0.5,35 h fasting,0.8574301940369143,0.6,0.19999999999999996,AAPS delivered 1.71x the schedule while fasting
+ISF (mmol/L per U),all day,2.5,"7,542 carb-free 5-min steps",3.102708831990541,2.5,0.0,"no change: regression says 3.10, autosens says 1.72"
+carb ratio (g per U),00:00-08:00,11.0,2 meals,12.05855282194869,11.0,0.0,not enough clean meals
+carb ratio (g per U),08:00-12:00,10.0,6 meals,9.220667513140945,9.3,-0.06999999999999995,"median effective grams per unit; 2 meals ended low, 2 high"
+carb ratio (g per U),12:00-23:00,11.0,22 meals,8.758733573436622,11.0,0.0,"no change: 7 meals ended low and 3 high, against the estimate"
+carb ratio (g per U),23:00-24:00,11.0,0 meals,,11.0,0.0,not enough clean meals
+target low (mmol/L),all day,5.8,5.8% of readings below 3.9,,6.3,0.08620689655172414,"above the 4% limit; worst hours 21:00 (11%), 02:00 (10%), 01:00 (9%)"

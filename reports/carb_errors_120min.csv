@@ -1,0 +1,6 @@
+category,n,AAPS:selected MAE,AAPS:selected bias,gbm_full MAE,gbm_full bias,persistence MAE,persistence bias
+no carbs recently,4570,1.92,-0.37,1.21,-0.07,1.78,-0.05
+"small, unbolused",962,2.01,-0.03,1.19,0.16,1.86,0.06
+"single, bolused",2311,2.46,-0.87,1.47,0.28,2.43,0.59
+series (3+),2514,3.38,-1.59,2.43,-0.15,3.3,0.16
+other,1488,2.73,-1.09,1.78,0.08,2.42,0.25

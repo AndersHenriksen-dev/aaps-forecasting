@@ -1,0 +1,496 @@
+{% extends "base.html" %}
+{% block title %}Statistics | {{ title }}{% endblock %}
+{% block head %}
+<style>
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0 8px; }
+.controls button { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 6px; cursor: pointer; border: 1px solid var(--axis); background: none; color: var(--ink); }
+.controls button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.controls .dates { display: flex; gap: 12px; flex-wrap: nowrap; }
+.controls label { font-size: 14px; color: var(--ink2); display: flex; gap: 6px; align-items: center; }
+.controls input { font: inherit; font-size: 14px; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--axis); background: var(--surface); color: var(--ink); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
+.tile { border: 1px solid var(--grid); border-radius: 10px; padding: 10px 12px; }
+.tile .label { font-size: 13px; color: var(--ink2); }
+.tile .value { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tile .note { font-size: 12px; color: var(--ink2); }
+.chart { width: 100%; min-height: 120px; }
+.chart svg { overflow: visible; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink2); margin: 4px 0 8px; }
+.legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--swatch); }
+.legend span.line::before { height: 3px; border-radius: 2px; vertical-align: middle; }
+.toggle { display: flex; gap: 8px; margin: 8px 0; }
+.toggle button { font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 6px; cursor: pointer; border: 1px solid var(--axis); background: none; color: var(--ink); }
+.toggle button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+h3 { margin: 28px 0 4px; font-size: 17px; }
+.empty { color: var(--ink2); font-style: italic; }
+</style>
+{% endblock %}
+{% block main %}
+<h1>Statistics</h1>
+<p class="muted">Everything the data says about glucose, insulin, carbs and what the loop did, for any date range. Dashed
+vertical lines mark settings changes. Clock times are the phone's local time.</p>
+
+<div class="controls" role="group" aria-label="Date range">
+  <span id="presets" style="display:contents"></span>
+  <span class="dates">
+    <label>From <input type="date" id="from"></label>
+    <label>To <input type="date" id="to"></label>
+  </span>
+</div>
+<p class="muted small" id="range-note"></p>
+
+<div class="tiles" id="tiles"></div>
+
+<h2>Over time</h2>
+<h3>Time in ranges</h3>
+<p class="muted small">Share of readings in each consensus range, per <span id="bucket-name">week</span>. Aim for over 70% in
+range, under 4% below 3.9 and under 1% below 3.0.</p>
+<div class="legend" id="ranges-legend"></div>
+<div class="chart" id="ranges-chart" role="img" aria-label="Time in ranges over time"></div>
+
+<h3>Time in range per day</h3>
+<p class="muted small">Days with at least 70% of their CGM readings. The line at 70% is the consensus target.</p>
+<div class="chart" id="tir-chart" role="img" aria-label="Daily time in range"></div>
+
+<h3>Insulin per day</h3>
+<p class="muted small">Basal as AAPS delivered it (with its temp basals), boluses and SMBs. A basal share well under 40%
+of the total is a sign the schedule is too low.</p>
+<div class="legend" id="insulin-legend"></div>
+<div class="chart" id="insulin-chart" role="img" aria-label="Insulin per day"></div>
+
+<h3>Carbs per day</h3>
+<div class="chart" id="carbs-chart" role="img" aria-label="Carbs per day"></div>
+
+<h3>Autosens</h3>
+<p class="muted small">The daily median of AAPS's sensitivity ratio. Above 1, AAPS gives more insulin than the profile
+says; a ratio that stays well above 1 means the profile is weaker than the need.</p>
+<div class="chart" id="autosens-chart" role="img" aria-label="Daily autosens ratio"></div>
+
+<h2>Patterns</h2>
+<h3>Glucose by time of day</h3>
+<p class="muted small">The ambulatory glucose profile: the median, the middle half (25th to 75th percentile) and the
+5th to 95th percentile of every reading at each time of day. A median that drifts up or down overnight points at the
+night basal; a wide band after meals points at the carb ratio or meal timing.</p>
+<div class="legend" id="agp-legend"></div>
+<div class="chart" id="agp-chart" role="img" aria-label="Ambulatory glucose profile"></div>
+
+<h3>When lows and highs happen</h3>
+<p class="muted small">Share of readings below 3.9 or above 10.0 for each weekday and hour. Hot spots that repeat show
+where a setting or a routine is off.</p>
+<div class="toggle" id="heat-toggle"></div>
+<div class="chart" id="heat-chart" role="img" aria-label="Lows or highs by weekday and hour"></div>
+
+<h3>What the loop did, hour by hour</h3>
+<p class="muted small">Share of minutes AAPS ran a zero temp, below, at or above the scheduled basal. Mostly above the
+schedule at an hour means the schedule is too low there; mostly zero temps means it is too high.</p>
+<div class="legend" id="loop-legend"></div>
+<div class="chart" id="loop-chart" role="img" aria-label="What the loop did by hour"></div>
+
+<h3>Glucose after meals</h3>
+<p class="muted small">The average change from the start of a clean meal (one bolused carb entry with nothing else for 4
+hours), by mealtime. Ending well above zero means the carb ratio or pre-bolus is too weak for that meal; dipping
+below means too strong. The shaded band is within 1.7 mmol/L of the start.</p>
+<div class="legend" id="meals-legend"></div>
+<div class="chart" id="meals-chart" role="img" aria-label="Average glucose after meals"></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/d3@{{ d3_version }}/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@observablehq/plot@{{ plot_version }}/dist/plot.umd.min.js"></script>
+<script type="application/json" id="stats-data">{{ data | safe }}</script>
+<script>
+(() => {
+  const S = JSON.parse(document.getElementById("stats-data").textContent);
+  const C = S.settings;
+  const DAY = 1440;
+  const [oy, om, od] = S.origin.split("-").map(Number);
+  const ORIGIN = Date.UTC(oy, om - 1, od);
+  const toDate = (minutes) => new Date(ORIGIN + minutes * 60000);
+  const toMinutes = (iso) => { const [y, m, d] = iso.split("-").map(Number); return (Date.UTC(y, m - 1, d) - ORIGIN) / 60000; };
+  const isoDay = d3.utcFormat("%Y-%m-%d");
+  const fmtDay = d3.utcFormat("%a %d %b %Y");
+  const fmtShort = d3.utcFormat("%d %b");
+  const T = S.cgm.t, BG = S.cgm.bg.map((v) => v / 10);
+  const FIRST = T[0], END = T[T.length - 1] + 5;
+  const DAYS = S.days.map((d) => ({ ...d, m: toMinutes(d.day) }));
+  const pct = (v) => `${(v * 100).toFixed(1)}%`;
+  const hh = (h) => `${String(Math.floor(h)).padStart(2, "0")}:00`;
+
+  const root = document.documentElement;
+  const css = (name) => getComputedStyle(root).getPropertyValue(`--${name}`).trim();
+  const isDark = () => (root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
+  const colours = () => ({
+    ink: css("ink"), ink2: css("ink2"), muted: css("muted"), grid: css("grid"), surface: css("surface"),
+    model: css("model"), aaps: css("aaps"), third: css("third"), fourth: css("fourth"), band: css("range-fill"),
+    outer: css("band-outer"), inner: css("band-inner"), ramps: S.ramps[isDark() ? "dark" : "light"],
+  });
+  const width = (el) => Math.max(300, el.clientWidth);
+  const style = (c) => ({ background: "transparent", color: c.ink2, fontSize: "13px", overflow: "visible" });
+  const legend = (id, entries, line = false) => {
+    document.getElementById(id).innerHTML = entries.map(([k, v]) => `<span class="${line ? "line" : ""}" style="--swatch:${v}">${k}</span>`).join("");
+  };
+  const empty = (el, text) => { el.innerHTML = `<p class="empty">${text}</p>`; };
+
+  // The selected range, in local minutes since the first day: [from, to).
+  let range = { from: FIRST, to: END, preset: "Last 30 days" };
+  const lastChange = S.changes.length ? S.changes[S.changes.length - 1].t : null;
+  const PRESETS = [
+    ["Last 7 days", () => [END - 7 * DAY, END]],
+    ["Last 30 days", () => [END - 30 * DAY, END]],
+    ["Last 90 days", () => [END - 90 * DAY, END]],
+    ["Last year", () => [END - 365 * DAY, END]],
+    ["All time", () => [FIRST, END]],
+    ...(lastChange !== null ? [["Since the last change", () => [lastChange, END]]] : []),
+  ];
+
+  function selected() {
+    const i0 = d3.bisectLeft(T, range.from), i1 = d3.bisectLeft(T, range.to);
+    return { i0, i1, n: i1 - i0 };
+  }
+
+  function rangeShares(i0, i1) {
+    const counts = S.ranges.map(() => 0);
+    for (let i = i0; i < i1; i++) counts[S.ranges.findIndex((r) => BG[i] >= r.low && BG[i] < r.high)]++;
+    const n = i1 - i0;
+    return counts.map((k) => (n ? k / n : 0));
+  }
+
+  function tiles(sel) {
+    const el = document.getElementById("tiles");
+    if (!sel.n) { empty(el, "No readings in this range."); return; }
+    const values = BG.slice(sel.i0, sel.i1);
+    const mean = d3.mean(values), sd = d3.deviation(values) || 0, cv = sd / mean;
+    const shares = rangeShares(sel.i0, sel.i1);
+    const days = Math.max((Math.min(range.to, END) - Math.max(range.from, FIRST)) / DAY, 1 / 288);
+    let lows = 0;
+    for (let i = sel.i0; i < sel.i1; i++) if (BG[i] < S.low && (i === sel.i0 || BG[i - 1] >= S.low)) lows++;
+    const inDays = DAYS.filter((d) => d.m >= Math.floor(range.from / DAY) * DAY && d.m < range.to);
+    const total = d3.sum(inDays, (d) => d.basal + d.bolus + d.smb);
+    const n = Math.max(inDays.length, 1);
+    const below = shares[0] + shares[1], above = shares[3] + shares[4];
+    const items = [
+      ["Time in range", pct(shares[2]), `target over 70%: ${shares[2] > 0.7 ? "met" : "not met"}`],
+      ["Below 3.9", pct(below), `target under 4%: ${below < 0.04 ? "met" : "not met"}`],
+      ["Below 3.0", pct(shares[0]), `target under 1%: ${shares[0] < 0.01 ? "met" : "not met"}`],
+      ["Above 10.0", pct(above), `target under 25%: ${above < 0.25 ? "met" : "not met"}`],
+      ["Above 13.9", pct(shares[4]), `target under 5%: ${shares[4] < 0.05 ? "met" : "not met"}`],
+      ["Mean glucose", `${mean.toFixed(1)}`, "mmol/L"],
+      ["GMI", `${(C.gmi_intercept + C.gmi_slope_mgdl * mean * 18).toFixed(1)}%`, "estimated HbA1c from the mean"],
+      ["Variability (CV)", pct(cv), `stable at or under ${C.cv_target * 100}%: ${cv <= C.cv_target ? "yes" : "no"}`],
+      ["Lows per day", (lows / days).toFixed(1), `${lows} times below 3.9`],
+      ["Insulin per day", `${(total / n).toFixed(1)} U`, `${pct(total ? d3.sum(inDays, (d) => d.basal) / total : 0)} basal (aim 40 to 60%)`],
+      ["Carbs per day", `${Math.round(d3.sum(inDays, (d) => d.carbs) / n)} g`, `${inDays.length} days`],
+      ["CGM coverage", pct(sel.n / (days * C.readings_per_day)), `${sel.n.toLocaleString()} readings`],
+    ];
+    el.innerHTML = items.map(([l, v, note]) => `<div class="tile"><div class="label">${l}</div><div class="value">${v}</div><div class="note">${note}</div></div>`).join("");
+  }
+
+  function changeMarks(c, y2) {
+    const marks = S.changes.filter((d) => d.t >= range.from && d.t < range.to).map((d) => ({ ...d, date: toDate(d.t) }));
+    return [
+      Plot.ruleX(marks, { x: "date", stroke: c.ink2, strokeDasharray: "3,3", strokeWidth: 1.5 }),
+      Plot.tip(marks, Plot.pointerX({ x: "date", y: y2, title: (d) => `Settings change ${fmtDay(d.date)}\n${d.what}`, maxRadius: 8 })),
+    ];
+  }
+
+  function bucketOf() {
+    const span = (range.to - range.from) / DAY;
+    return span <= 21 ? "day" : span <= 183 ? "week" : "month";
+  }
+
+  function bucketStart(dayIndex, bucket) {
+    const date = new Date(ORIGIN + dayIndex * 86400000);
+    if (bucket === "day") return date;
+    if (bucket === "week") return d3.utcMonday.floor(date);
+    return d3.utcMonth.floor(date);
+  }
+
+  function rangesOverTime(sel, c) {
+    const el = document.getElementById("ranges-chart");
+    legend("ranges-legend", S.ranges.map((r) => [r.label, r.colour]));
+    if (!sel.n) { empty(el, "No readings in this range."); return; }
+    const bucket = bucketOf();
+    document.getElementById("bucket-name").textContent = bucket;
+    const groups = new Map();
+    for (let i = sel.i0; i < sel.i1; i++) {
+      const key = +bucketStart(Math.floor(T[i] / DAY), bucket);
+      if (!groups.has(key)) groups.set(key, S.ranges.map(() => 0));
+      groups.get(key)[S.ranges.findIndex((r) => BG[i] >= r.low && BG[i] < r.high)]++;
+    }
+    const step = bucket === "day" ? d3.utcDay : bucket === "week" ? d3.utcMonday : d3.utcMonth;
+    const rows = [];
+    for (const [key, counts] of groups) {
+      const total = d3.sum(counts);
+      let y = 0;
+      counts.forEach((k, j) => {
+        const share = k / total;
+        rows.push({ x1: new Date(key), x2: step.offset(new Date(key), 1), y1: y, y2: y + share, share, range: S.ranges[j].label, colour: S.ranges[j].colour, n: total });
+        y += share;
+      });
+    }
+    el.replaceChildren(Plot.plot({
+      width: width(el), height: 260, style: style(c), marginLeft: 44,
+      x: { type: "time", label: null },
+      y: { label: "Share of readings", domain: [0, 1], tickFormat: "%", grid: true },
+      marks: [
+        Plot.rect(rows, { x1: "x1", x2: "x2", y1: "y1", y2: "y2", fill: "colour", insetLeft: 1, insetRight: 1, stroke: c.surface, strokeWidth: 1 }),
+        ...changeMarks(c, 1),
+        Plot.tip(rows, Plot.pointer({ x1: "x1", x2: "x2", y1: "y1", y2: "y2", title: (d) => `${bucket} from ${fmtDay(d.x1)}\n${d.range}: ${pct(d.share)}\n${d.n} readings` })),
+      ],
+    }));
+  }
+
+  function dailyTir(sel, c) {
+    const el = document.getElementById("tir-chart");
+    const byDay = d3.rollups(d3.range(sel.i0, sel.i1), (idx) => ({ n: idx.length, tir: idx.filter((i) => BG[i] >= S.low && BG[i] <= S.high).length / idx.length }), (i) => Math.floor(T[i] / DAY));
+    const rows = byDay.filter(([, v]) => v.n >= C.min_day_coverage * C.readings_per_day).map(([d, v]) => ({ date: toDate(d * DAY), ...v })).sort((a, b) => a.date - b.date);
+    if (!rows.length) { empty(el, "No full days in this range."); return; }
+    el.replaceChildren(Plot.plot({
+      width: width(el), height: 220, style: style(c), marginLeft: 44,
+      x: { type: "time", label: null },
+      y: { label: "Time in range", domain: [0, 1], tickFormat: "%", grid: true },
+      marks: [
+        Plot.ruleY([0.7], { stroke: c.muted, strokeDasharray: "4,3" }),
+        Plot.text([0.7], { x: rows[0].date, y: (d) => d, text: () => "target 70%", dy: -8, textAnchor: "start", fill: c.ink2 }),
+        Plot.line(rows, { x: "date", y: "tir", stroke: c.third, strokeWidth: 2 }),
+        Plot.dot(rows, { x: "date", y: "tir", fill: c.third, r: 4, stroke: c.surface, strokeWidth: 2 }),
+        ...changeMarks(c, 1),
+        Plot.tip(rows, Plot.pointerX({ x: "date", y: "tir", title: (d) => `${fmtDay(d.date)}\n${pct(d.tir)} in range\n${d.n} readings` })),
+      ],
+    }));
+  }
+
+  function daysInRange() {
+    return DAYS.filter((d) => d.m + DAY > range.from && d.m < range.to).map((d) => ({ ...d, date: toDate(d.m) }));
+  }
+
+  function insulin(c) {
+    const el = document.getElementById("insulin-chart");
+    const kinds = [["basal", "basal (AAPS delivered)", c.aaps], ["bolus", "bolus", c.fourth], ["smb", "SMB", c.model]];
+    legend("insulin-legend", kinds.map(([, l, col]) => [l, col]));
+    const days = daysInRange();
+    if (!days.length) { empty(el, "No days in this range."); return; }
+    const rows = days.flatMap((d) => {
+      let y = 0;
+      return kinds.map(([k, l, col]) => { const r = { x1: d.date, x2: d3.utcDay.offset(d.date, 1), y1: y, y2: y + d[k], units: d[k], kind: l, colour: col, total: d.basal + d.bolus + d.smb }; y += d[k]; return r; });
+    });
+    el.replaceChildren(Plot.plot({
+      width: width(el), height: 240, style: style(c), marginLeft: 44,
+      x: { type: "time", label: null },
+      y: { label: "Units per day", grid: true },
+      marks: [
+        Plot.rect(rows, { x1: "x1", x2: "x2", y1: "y1", y2: "y2", fill: "colour", insetLeft: 1, insetRight: 1, stroke: c.surface, strokeWidth: 1 }),
+        Plot.ruleY([0], { stroke: c.muted }),
+        ...changeMarks(c, d3.max(rows, (d) => d.y2)),
+        Plot.tip(rows, Plot.pointer({ x1: "x1", x2: "x2", y1: "y1", y2: "y2", title: (d) => `${fmtDay(d.x1)}\n${d.kind}: ${d.units.toFixed(1)} U\ntotal ${d.total.toFixed(1)} U` })),
+      ],
+    }));
+  }
+
+  function carbs(c) {
+    const el = document.getElementById("carbs-chart");
+    const days = daysInRange();
+    if (!days.length) { empty(el, "No days in this range."); return; }
+    const rows = days.map((d) => ({ x1: d.date, x2: d3.utcDay.offset(d.date, 1), g: d.carbs }));
+    el.replaceChildren(Plot.plot({
+      width: width(el), height: 200, style: style(c), marginLeft: 44,
+      x: { type: "time", label: null },
+      y: { label: "Grams per day", grid: true },
+      marks: [
+        Plot.rectY(rows, { x1: "x1", x2: "x2", y: "g", fill: c.third, insetLeft: 1, insetRight: 1, rx: 2 }),
+        Plot.ruleY([0], { stroke: c.muted }),
+        ...changeMarks(c, d3.max(rows, (d) => d.g)),
+        Plot.tip(rows, Plot.pointerX({ x1: "x1", x2: "x2", y: "g", title: (d) => `${fmtDay(d.x1)}\n${Math.round(d.g)} g carbs` })),
+      ],
+    }));
+  }
+
+  function autosens(c) {
+    const el = document.getElementById("autosens-chart");
+    const rows = daysInRange().filter((d) => d.autosens !== null);
+    if (!rows.length) { empty(el, "No loop runs in this range."); return; }
+    el.replaceChildren(Plot.plot({
+      width: width(el), height: 200, style: style(c), marginLeft: 44,
+      x: { type: "time", label: null },
+      y: { label: "Median ratio", grid: true, domain: [Math.min(0.7, d3.min(rows, (d) => d.autosens)), Math.max(1.3, d3.max(rows, (d) => d.autosens))] },
+      marks: [
+        Plot.ruleY([1], { stroke: c.muted, strokeDasharray: "4,3" }),
+        Plot.line(rows, { x: "date", y: "autosens", stroke: c.aaps, strokeWidth: 2 }),
+        Plot.dot(rows, { x: "date", y: "autosens", fill: c.aaps, r: 4, stroke: c.surface, strokeWidth: 2 }),
+        ...changeMarks(c, d3.max(rows, (d) => d.autosens)),
+        Plot.tip(rows, Plot.pointerX({ x: "date", y: "autosens", title: (d) => `${fmtDay(d.date)}\nmedian autosens ${d.autosens.toFixed(2)}` })),
+      ],
+    }));
+  }
+
+  function agp(sel, c) {
+    const el = document.getElementById("agp-chart");
+    legend("agp-legend", [["median", c.ink], ["25th to 75th percentile", c.inner], ["5th to 95th percentile", c.outer], ["3.9 to 10.0 target range", c.third]]);
+    if (sel.n < 288) { empty(el, "Too few readings in this range for a profile (at least one day is needed)."); return; }
+    const bins = d3.range(DAY / C.agp_bin_minutes).map(() => []);
+    for (let i = sel.i0; i < sel.i1; i++) bins[Math.floor((((T[i] % DAY) + DAY) % DAY) / C.agp_bin_minutes)].push(BG[i]);
+    const rows = bins.map((values, b) => {
+      values.sort(d3.ascending);
+      const q = (p) => d3.quantileSorted(values, p / 100);
+      return { h: ((b + 0.5) * C.agp_bin_minutes) / 60, p5: q(5), p25: q(25), p50: q(50), p75: q(75), p95: q(95), n: values.length };
+    }).filter((r) => r.n);
+    const wrap = [{ ...rows[rows.length - 1], h: rows[rows.length - 1].h - 24 }, ...rows, { ...rows[0], h: rows[0].h + 24 }];
+    el.replaceChildren(Plot.plot({
+      width: width(el), height: 300, style: style(c), marginLeft: 44,
+      x: { label: "Local time", domain: [0, 24], ticks: width(el) < 520 ? 4 : 8, tickFormat: hh },
+      y: { label: "Glucose (mmol/L)", grid: true, domain: [0, Math.max(14, d3.max(rows, (d) => d.p95) + 1)] },
+      marks: [
+        Plot.areaY(wrap, { x: "h", y1: "p5", y2: "p95", fill: c.outer, curve: "monotone-x", clip: true }),
+        Plot.areaY(wrap, { x: "h", y1: "p25", y2: "p75", fill: c.inner, curve: "monotone-x", clip: true }),
+        Plot.ruleY([S.low, S.high], { stroke: c.third, strokeWidth: 1.5, strokeDasharray: "4,3" }),
+        Plot.line(wrap, { x: "h", y: "p50", stroke: c.ink, strokeWidth: 2.5, curve: "monotone-x", clip: true }),
+        Plot.tip(rows, Plot.pointerX({ x: "h", y: "p50", title: (d) => `around ${hh(d.h)}\nmedian ${d.p50.toFixed(1)}\n25th to 75th: ${d.p25.toFixed(1)} to ${d.p75.toFixed(1)}\n5th to 95th: ${d.p5.toFixed(1)} to ${d.p95.toFixed(1)}\n${d.n} readings` })),
+      ],
+    }));
+  }
+
+  let heatKind = "lows";
+  function heat(sel, c) {
+    const el = document.getElementById("heat-chart");
+    const toggle = document.getElementById("heat-toggle");
+    if (!toggle.childElementCount) {
+      [["lows", "Lows (below 3.9)"], ["highs", "Highs (above 10.0)"]].forEach(([k, label]) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = label; b.dataset.kind = k;
+        b.addEventListener("click", () => { heatKind = k; draw(); });
+        toggle.appendChild(b);
+      });
+    }
+    toggle.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kind === heatKind)));
+    if (!sel.n) { empty(el, "No readings in this range."); return; }
+    const originWeekday = (new Date(ORIGIN).getUTCDay() + 6) % 7;
+    const cells = d3.range(7 * 24).map((k) => ({ wd: Math.floor(k / 24), hour: k % 24, n: 0, hit: 0 }));
+    for (let i = sel.i0; i < sel.i1; i++) {
+      const day = Math.floor(T[i] / DAY);
+      const cell = cells[((originWeekday + day) % 7 + 7) % 7 * 24 + Math.floor(((T[i] % DAY) + DAY) % DAY / 60)];
+      cell.n++;
+      if (heatKind === "lows" ? BG[i] < S.low : BG[i] > S.high) cell.hit++;
+    }
+    const rows = cells.filter((d) => d.n).map((d) => ({ ...d, share: d.hit / d.n }));
+    const names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    const ramp = (heatKind === "lows" ? c.ramps.lows : c.ramps.highs).slice(1);
+    el.replaceChildren(Plot.plot({
+      width: width(el), height: 260, style: style(c), marginLeft: 44, padding: 0.06,
+      x: { label: "Local hour", type: "band", tickFormat: (h) => (h % (width(el) < 520 ? 6 : 3) === 0 ? hh(h) : "") },
+      y: { label: null, type: "band", domain: d3.range(7), tickFormat: (d) => names[d] },
+      color: { type: "linear", domain: [0, Math.max(0.05, d3.max(rows, (d) => d.share))], interpolate: () => d3.interpolateRgbBasis(ramp), legend: true, tickFormat: "%", label: heatKind === "lows" ? "Share of readings below 3.9" : "Share of readings above 10.0" },
+      marks: [
+        Plot.cell(rows, { x: "hour", y: "wd", fill: "share", rx: 3 }),
+        Plot.tip(rows, Plot.pointer({ x: "hour", y: "wd", title: (d) => `${names[d.wd]} ${hh(d.hour)}\n${pct(d.share)} of ${d.n} readings ${heatKind === "lows" ? "below 3.9" : "above 10.0"}` })),
+      ],
+    }));
+  }
+
+  function loop(c) {
+    const el = document.getElementById("loop-chart");
+    const div = c.ramps.diverging;
+    const colour = { "zero temp": div[0], "below schedule": div[2], "at schedule": div[3], "above schedule": div[5] };
+    legend("loop-legend", S.loop_states.map((s) => [s, colour[s]]));
+    const days = daysInRange();
+    if (!days.length) { empty(el, "No days in this range."); return; }
+    const rows = [];
+    for (let h = 0; h < 24; h++) {
+      const counts = S.loop_states.map((s) => d3.sum(days, (d) => d[s][h]));
+      const total = d3.sum(counts) || 1;
+      let y = 0;
+      counts.forEach((k, j) => { rows.push({ x1: h, x2: h + 1, y1: y, y2: y + k / total, share: k / total, state: S.loop_states[j], colour: colour[S.loop_states[j]] }); y += k / total; });
+    }
+    el.replaceChildren(Plot.plot({
+      width: width(el), height: 240, style: style(c), marginLeft: 44,
+      x: { label: "Local hour", domain: [0, 24], ticks: width(el) < 520 ? 4 : 8, tickFormat: hh },
+      y: { label: "Share of minutes", domain: [0, 1], tickFormat: "%", grid: true },
+      marks: [
+        Plot.rect(rows, { x1: "x1", x2: "x2", y1: "y1", y2: "y2", fill: "colour", insetLeft: 1, insetRight: 1, stroke: c.surface, strokeWidth: 1 }),
+        Plot.tip(rows, Plot.pointer({ x1: "x1", x2: "x2", y1: "y1", y2: "y2", title: (d) => `${hh(d.x1)} to ${hh(d.x2)}\n${d.state}: ${pct(d.share)}` })),
+      ],
+    }));
+  }
+
+  function blockOf(minutes) {
+    const hour = (((minutes % DAY) + DAY) % DAY) / 60;
+    return C.meal_blocks.findIndex((b) => (b.start < b.end ? hour >= b.start && hour < b.end : hour >= b.start || hour < b.end));
+  }
+
+  function meals(c) {
+    const el = document.getElementById("meals-chart");
+    const palette = [c.model, c.aaps, c.third, c.fourth];
+    const chosen = S.meals.filter((m) => m.t >= range.from && m.t < range.to);
+    const series = C.meal_blocks.map((b, j) => {
+      const own = chosen.filter((m) => blockOf(m.t) === j);
+      const steps = own.length ? own[0].curve.length : 0;
+      const points = d3.range(steps).map((k) => ({ minutes: k * C.meal_step_minutes, change: d3.mean(own, (m) => (m.curve[k] === null ? undefined : m.curve[k] / 10)) }));
+      return { label: `${b.label}: ${own.length} meals`, colour: palette[j], n: own.length, grams: d3.mean(own, (m) => m.g), points: points.filter((p) => p.change !== undefined) };
+    }).filter((s) => s.n >= C.min_meals_per_block);
+    legend("meals-legend", series.map((s) => [s.label, s.colour]), true);
+    if (!series.length) { empty(el, `No mealtime has ${C.min_meals_per_block} or more clean meals in this range.`); return; }
+    const rows = series.flatMap((s) => s.points.map((p) => ({ ...p, label: s.label, colour: s.colour, grams: s.grams })));
+    el.replaceChildren(Plot.plot({
+      width: width(el), height: 280, style: style(c), marginLeft: 44,
+      x: { label: "Minutes after the meal", domain: [0, C.meal_hours * 60], ticks: 8 },
+      y: { label: "Change from the start (mmol/L)", grid: true },
+      marks: [
+        Plot.rectY([0], { x1: 0, x2: C.meal_hours * 60, y1: -1.7, y2: 1.7, fill: c.band }),
+        Plot.ruleY([0], { stroke: c.muted }),
+        Plot.line(rows, { x: "minutes", y: "change", z: "label", stroke: "colour", strokeWidth: 2.5, curve: "monotone-x" }),
+        Plot.tip(rows, Plot.pointer({ x: "minutes", y: "change", title: (d) => `${d.label}\n${d.minutes} min: ${d.change > 0 ? "+" : ""}${d.change.toFixed(1)} mmol/L\naverage ${Math.round(d.grams)} g` })),
+      ],
+    }));
+  }
+
+  function controls() {
+    const box = document.getElementById("presets");
+    if (!box.childElementCount) {
+      PRESETS.forEach(([label, span]) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = label;
+        b.addEventListener("click", () => { const [from, to] = span(); range = { from: Math.max(from, FIRST), to, preset: label }; draw(); });
+        box.appendChild(b);
+      });
+      const onDate = () => {
+        const f = document.getElementById("from").value, t = document.getElementById("to").value;
+        if (!f || !t) return;
+        range = { from: toMinutes(f), to: toMinutes(t) + DAY, preset: null };
+        draw();
+      };
+      document.getElementById("from").addEventListener("change", onDate);
+      document.getElementById("to").addEventListener("change", onDate);
+      const [lo, hi] = [isoDay(toDate(FIRST)), isoDay(toDate(END - 1))];
+      ["from", "to"].forEach((id) => { const input = document.getElementById(id); input.min = lo; input.max = hi; });
+    }
+    box.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.textContent === range.preset)));
+    document.getElementById("from").value = isoDay(toDate(range.from));
+    document.getElementById("to").value = isoDay(toDate(range.to - 1));
+    const days = (Math.min(range.to, END) - Math.max(range.from, FIRST)) / DAY;
+    document.getElementById("range-note").textContent = `${fmtDay(toDate(Math.max(range.from, FIRST)))} to ${fmtDay(toDate(Math.min(range.to, END) - 1))}, ${days < 1 ? `${Math.round(days * 24)} hours` : `${days.toFixed(1)} days`}.`;
+  }
+
+  function draw() {
+    const c = colours();
+    const sel = selected();
+    controls();
+    tiles(sel);
+    rangesOverTime(sel, c);
+    dailyTir(sel, c);
+    insulin(c);
+    carbs(c);
+    autosens(c);
+    agp(sel, c);
+    heat(sel, c);
+    loop(c);
+    meals(c);
+  }
+
+  { const [from, to] = PRESETS[1][1](); range = { from: Math.max(from, FIRST), to, preset: PRESETS[1][0] }; }
+  draw();
+  let timer;
+  window.addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(draw, 150); });
+  window.addEventListener("themechange", draw);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+})();
+</script>
+{% endblock %}

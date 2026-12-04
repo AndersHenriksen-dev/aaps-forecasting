@@ -1,0 +1,25 @@
+# Read by lib/forecasting/sequence.py.
+history_min: 180         # each input sequence covers the last 3 hours in 5-minute steps
+max_state_age_min: 10    # AAPS's IOB/COB from a loop run at most this old counts for a step
+scales:                  # channels are normalised as (value - centre) / spread
+  bg: {centre: 7.0, spread: 3.0}           # mmol/L
+  insulin: {centre: 0.0, spread: 0.5}      # units per 5 minutes
+  net_basal: {centre: 0.0, spread: 0.1}    # units per 5 minutes
+  carbs: {centre: 0.0, spread: 10.0}       # grams per 5 minutes
+  iob: {centre: 2.0, spread: 3.0}          # units
+  cob: {centre: 12.0, spread: 25.0}        # grams
+target_scale: 3.0        # mmol/L; targets are divided by this during training
+gru_hidden: 64
+gru_layers: 2
+tcn_channels: 64
+tcn_kernel: 3
+tcn_dilations: [1, 2, 4, 8, 16]  # receptive field of 63 steps covers the 36-step input
+dropout: 0.1
+training:
+  epochs: 60
+  seeds: 3                 # forecasts are averaged over this many seeds
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  batch_size: 256
+  patience_epochs: 10      # stop after this many epochs without a better validation loss
+  validation_fraction: 0.15  # the end of the training period, for early stopping

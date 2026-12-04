@@ -1,0 +1,5 @@
+category,episodes,median_g,median_entries,median_span_h,median_bolus_u
+"small, unbolused",28,10.0,1.0,0.0,0.0
+"single, bolused",92,32.0,1.0,0.0,3.0
+series (3+),70,147.5,4.0,2.21,12.3
+other,50,56.5,2.0,0.48,5.33

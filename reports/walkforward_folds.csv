@@ -1,0 +1,183 @@
+fold,fold_start,task,method,n,MAE,bias,MAE_<3.9,lows,ROC_AUC,PR_AUC
+0,09-26,forecast 30 min,persistence,1941,1.02,0.0199,0.81,,,
+0,09-26,forecast 30 min,AAPS:selected,1941,0.9214,-0.4574,0.576,,,
+0,09-26,forecast 30 min,ridge_cgm,1941,0.7776,0.0618,1.0441,,,
+0,09-26,forecast 30 min,gbm_full,1941,0.748,0.142,1.239,,,
+0,09-26,forecast 60 min,persistence,1941,1.6597,0.0174,1.9289,,,
+0,09-26,forecast 60 min,AAPS:selected,1941,1.6641,-0.7052,1.1751,,,
+0,09-26,forecast 60 min,ridge_cgm,1941,1.257,0.1263,2.3263,,,
+0,09-26,forecast 60 min,gbm_full,1941,1.1588,0.2726,2.1288,,,
+0,09-26,forecast 90 min,persistence,1801,2.0347,0.0259,2.9919,,,
+0,09-26,forecast 90 min,AAPS:selected,1801,2.0833,-0.6784,2.1192,,,
+0,09-26,forecast 90 min,ridge_cgm,1801,1.4051,0.086,2.9367,,,
+0,09-26,forecast 90 min,gbm_full,1801,1.378,0.2526,2.9459,,,
+0,09-26,forecast 120 min,persistence,1748,2.1984,0.1015,3.7806,,,
+0,09-26,forecast 120 min,AAPS:selected,1748,2.2801,-0.6202,2.7273,,,
+0,09-26,forecast 120 min,ridge_cgm,1748,1.4232,0.1472,3.0231,,,
+0,09-26,forecast 120 min,gbm_full,1748,1.4778,0.2747,2.8817,,,
+0,09-26,low within 30 min (all),AAPS selected curve,1941,,,,226.0,0.9651,0.6761
+0,09-26,low within 30 min (all),classifier,1941,,,,226.0,0.9644,0.8499
+0,09-26,low within 30 min (not low now),AAPS selected curve,1801,,,,99.0,0.9554,0.4569
+0,09-26,low within 30 min (not low now),classifier,1801,,,,99.0,0.9254,0.4918
+0,09-26,low within 30 min (not low now),onset classifier,1801,,,,99.0,0.9368,0.4923
+0,09-26,low within 60 min (all),AAPS selected curve,1941,,,,311.0,0.9213,0.6768
+0,09-26,low within 60 min (all),classifier,1941,,,,311.0,0.8909,0.7356
+0,09-26,low within 60 min (not low now),AAPS selected curve,1801,,,,183.0,0.8912,0.523
+0,09-26,low within 60 min (not low now),classifier,1801,,,,183.0,0.8226,0.4091
+0,09-26,low within 60 min (not low now),onset classifier,1801,,,,183.0,0.8298,0.436
+1,10-03,forecast 30 min,persistence,1928,1.0312,-0.0357,1.0924,,,
+1,10-03,forecast 30 min,AAPS:selected,1928,1.0703,-0.4829,0.7359,,,
+1,10-03,forecast 30 min,ridge_cgm,1928,0.8641,0.0669,1.123,,,
+1,10-03,forecast 30 min,gbm_full,1928,0.8663,0.2638,1.4669,,,
+1,10-03,forecast 60 min,persistence,1927,1.6691,-0.0643,2.2826,,,
+1,10-03,forecast 60 min,AAPS:selected,1927,1.8262,-0.7777,1.3143,,,
+1,10-03,forecast 60 min,ridge_cgm,1927,1.3254,0.1729,2.5159,,,
+1,10-03,forecast 60 min,gbm_full,1927,1.2551,0.4026,2.623,,,
+1,10-03,forecast 90 min,persistence,1756,2.0313,-0.0642,3.3498,,,
+1,10-03,forecast 90 min,AAPS:selected,1756,2.1844,-0.759,2.7182,,,
+1,10-03,forecast 90 min,ridge_cgm,1756,1.4841,0.1837,3.0842,,,
+1,10-03,forecast 90 min,gbm_full,1756,1.4035,0.3657,2.9871,,,
+1,10-03,forecast 120 min,persistence,1696,2.2357,-0.0715,3.6152,,,
+1,10-03,forecast 120 min,AAPS:selected,1696,2.4172,-0.8244,2.7726,,,
+1,10-03,forecast 120 min,ridge_cgm,1696,1.5232,0.1478,3.0861,,,
+1,10-03,forecast 120 min,gbm_full,1696,1.5181,0.3136,3.0291,,,
+1,10-03,low within 30 min (all),AAPS selected curve,1931,,,,236.0,0.9419,0.7348
+1,10-03,low within 30 min (all),classifier,1931,,,,236.0,0.9489,0.8593
+1,10-03,low within 30 min (not low now),AAPS selected curve,1769,,,,89.0,0.8839,0.4475
+1,10-03,low within 30 min (not low now),classifier,1769,,,,89.0,0.8719,0.4407
+1,10-03,low within 30 min (not low now),onset classifier,1769,,,,89.0,0.8759,0.4652
+1,10-03,low within 60 min (all),AAPS selected curve,1931,,,,319.0,0.8425,0.5616
+1,10-03,low within 60 min (all),classifier,1931,,,,319.0,0.8711,0.7552
+1,10-03,low within 60 min (not low now),AAPS selected curve,1769,,,,172.0,0.7521,0.3213
+1,10-03,low within 60 min (not low now),classifier,1769,,,,172.0,0.7678,0.3855
+1,10-03,low within 60 min (not low now),onset classifier,1769,,,,172.0,0.7779,0.4022
+2,10-10,forecast 30 min,persistence,1906,1.069,0.0181,1.1491,,,
+2,10-10,forecast 30 min,AAPS:selected,1906,1.021,-0.4686,0.8971,,,
+2,10-10,forecast 30 min,ridge_cgm,1906,0.8133,-0.0179,1.1586,,,
+2,10-10,forecast 30 min,gbm_full,1906,0.813,-0.0283,1.3758,,,
+2,10-10,forecast 60 min,persistence,1908,1.7245,0.0409,2.6611,,,
+2,10-10,forecast 60 min,AAPS:selected,1908,1.7912,-0.7349,1.6198,,,
+2,10-10,forecast 60 min,ridge_cgm,1908,1.3265,-0.0228,2.7454,,,
+2,10-10,forecast 60 min,gbm_full,1908,1.3228,-0.0458,2.6596,,,
+2,10-10,forecast 90 min,persistence,1725,2.0583,0.2301,3.9144,,,
+2,10-10,forecast 90 min,AAPS:selected,1725,2.1157,-0.6009,2.8361,,,
+2,10-10,forecast 90 min,ridge_cgm,1725,1.5041,0.0091,3.5977,,,
+2,10-10,forecast 90 min,gbm_full,1725,1.5515,0.0253,3.4856,,,
+2,10-10,forecast 120 min,persistence,1661,2.2475,0.3318,3.8049,,,
+2,10-10,forecast 120 min,AAPS:selected,1661,2.2107,-0.5697,2.5424,,,
+2,10-10,forecast 120 min,ridge_cgm,1661,1.5626,0.0217,3.4956,,,
+2,10-10,forecast 120 min,gbm_full,1661,1.6351,0.0359,3.5203,,,
+2,10-10,low within 30 min (all),AAPS selected curve,1912,,,,259.0,0.9737,0.8338
+2,10-10,low within 30 min (all),classifier,1912,,,,259.0,0.9721,0.8829
+2,10-10,low within 30 min (not low now),AAPS selected curve,1753,,,,118.0,0.9592,0.6441
+2,10-10,low within 30 min (not low now),classifier,1753,,,,118.0,0.948,0.6122
+2,10-10,low within 30 min (not low now),onset classifier,1753,,,,118.0,0.9465,0.6173
+2,10-10,low within 60 min (all),AAPS selected curve,1918,,,,353.0,0.9022,0.7506
+2,10-10,low within 60 min (all),classifier,1918,,,,353.0,0.8941,0.7943
+2,10-10,low within 60 min (not low now),AAPS selected curve,1756,,,,206.0,0.849,0.5699
+2,10-10,low within 60 min (not low now),classifier,1756,,,,206.0,0.8283,0.5657
+2,10-10,low within 60 min (not low now),onset classifier,1756,,,,206.0,0.8295,0.5685
+3,10-17,forecast 30 min,persistence,1855,1.0344,0.0705,0.905,,,
+3,10-17,forecast 30 min,AAPS:selected,1855,0.9595,-0.4222,0.6182,,,
+3,10-17,forecast 30 min,ridge_cgm,1855,0.8047,-0.0081,0.8548,,,
+3,10-17,forecast 30 min,gbm_full,1855,0.7186,0.0269,0.8572,,,
+3,10-17,forecast 60 min,persistence,1855,1.6891,0.1187,2.4755,,,
+3,10-17,forecast 60 min,AAPS:selected,1855,1.7418,-0.6706,1.555,,,
+3,10-17,forecast 60 min,ridge_cgm,1855,1.3097,-0.0165,2.3957,,,
+3,10-17,forecast 60 min,gbm_full,1855,1.1342,0.0557,2.1368,,,
+3,10-17,forecast 90 min,persistence,1731,2.0615,0.1649,3.2378,,,
+3,10-17,forecast 90 min,AAPS:selected,1731,2.141,-0.6911,2.3069,,,
+3,10-17,forecast 90 min,ridge_cgm,1731,1.4831,-0.037,3.0048,,,
+3,10-17,forecast 90 min,gbm_full,1731,1.3716,0.105,2.7904,,,
+3,10-17,forecast 120 min,persistence,1675,2.2172,0.2391,3.3224,,,
+3,10-17,forecast 120 min,AAPS:selected,1675,2.2765,-0.6945,2.6008,,,
+3,10-17,forecast 120 min,ridge_cgm,1675,1.5378,-0.0116,3.0309,,,
+3,10-17,forecast 120 min,gbm_full,1675,1.4032,0.1447,2.8489,,,
+3,10-17,low within 30 min (all),AAPS selected curve,1859,,,,127.0,0.963,0.5938
+3,10-17,low within 30 min (all),classifier,1859,,,,127.0,0.9735,0.8753
+3,10-17,low within 30 min (not low now),AAPS selected curve,1779,,,,54.0,0.9509,0.4225
+3,10-17,low within 30 min (not low now),classifier,1779,,,,54.0,0.9398,0.5965
+3,10-17,low within 30 min (not low now),onset classifier,1779,,,,54.0,0.9352,0.5576
+3,10-17,low within 60 min (all),AAPS selected curve,1865,,,,188.0,0.8592,0.396
+3,10-17,low within 60 min (all),classifier,1865,,,,188.0,0.8858,0.7011
+3,10-17,low within 60 min (not low now),AAPS selected curve,1779,,,,109.0,0.8004,0.2357
+3,10-17,low within 60 min (not low now),classifier,1779,,,,109.0,0.8068,0.364
+3,10-17,low within 60 min (not low now),onset classifier,1779,,,,109.0,0.8081,0.3406
+4,10-24,forecast 30 min,persistence,1908,1.0585,0.0146,1.0233,,,
+4,10-24,forecast 30 min,AAPS:selected,1908,1.0053,-0.6082,0.8731,,,
+4,10-24,forecast 30 min,ridge_cgm,1908,0.7915,-0.0722,1.1411,,,
+4,10-24,forecast 30 min,gbm_full,1908,0.7554,-0.0776,1.2211,,,
+4,10-24,forecast 60 min,persistence,1908,1.7725,0.0063,2.2602,,,
+4,10-24,forecast 60 min,AAPS:selected,1908,1.8302,-1.041,1.192,,,
+4,10-24,forecast 60 min,ridge_cgm,1908,1.3691,-0.1736,2.7509,,,
+4,10-24,forecast 60 min,gbm_full,1908,1.3214,-0.1592,2.7359,,,
+4,10-24,forecast 90 min,persistence,1805,2.0732,0.1257,2.4771,,,
+4,10-24,forecast 90 min,AAPS:selected,1805,2.2035,-1.0554,1.5613,,,
+4,10-24,forecast 90 min,ridge_cgm,1805,1.5503,-0.1671,3.4075,,,
+4,10-24,forecast 90 min,gbm_full,1805,1.5572,-0.2201,4.222,,,
+4,10-24,forecast 120 min,persistence,1738,2.2617,0.1371,2.6476,,,
+4,10-24,forecast 120 min,AAPS:selected,1738,2.4575,-1.1281,1.6401,,,
+4,10-24,forecast 120 min,ridge_cgm,1738,1.6357,-0.2229,3.5373,,,
+4,10-24,forecast 120 min,gbm_full,1738,1.7161,-0.2819,4.252,,,
+4,10-24,low within 30 min (all),AAPS selected curve,1908,,,,139.0,0.9789,0.7459
+4,10-24,low within 30 min (all),classifier,1908,,,,139.0,0.9873,0.8975
+4,10-24,low within 30 min (not low now),AAPS selected curve,1821,,,,63.0,0.9697,0.5243
+4,10-24,low within 30 min (not low now),classifier,1821,,,,63.0,0.9768,0.6483
+4,10-24,low within 30 min (not low now),onset classifier,1821,,,,63.0,0.9777,0.6372
+4,10-24,low within 60 min (all),AAPS selected curve,1908,,,,193.0,0.9394,0.6266
+4,10-24,low within 60 min (all),classifier,1908,,,,193.0,0.9404,0.7717
+4,10-24,low within 60 min (not low now),AAPS selected curve,1821,,,,115.0,0.9211,0.4713
+4,10-24,low within 60 min (not low now),classifier,1821,,,,115.0,0.9043,0.4949
+4,10-24,low within 60 min (not low now),onset classifier,1821,,,,115.0,0.9116,0.5183
+5,10-31,forecast 30 min,persistence,1858,1.2396,0.0359,1.2953,,,
+5,10-31,forecast 30 min,AAPS:selected,1858,1.3738,-0.7187,0.9778,,,
+5,10-31,forecast 30 min,ridge_cgm,1858,1.0077,-0.1482,1.2981,,,
+5,10-31,forecast 30 min,gbm_full,1858,0.94,-0.067,1.3975,,,
+5,10-31,forecast 60 min,persistence,1858,2.0187,0.0548,2.6192,,,
+5,10-31,forecast 60 min,AAPS:selected,1858,2.2992,-1.1449,1.8402,,,
+5,10-31,forecast 60 min,ridge_cgm,1858,1.5875,-0.3306,2.335,,,
+5,10-31,forecast 60 min,gbm_full,1858,1.5021,-0.1542,2.2098,,,
+5,10-31,forecast 90 min,persistence,1664,2.5155,0.1848,4.1581,,,
+5,10-31,forecast 90 min,AAPS:selected,1664,2.6715,-0.9456,2.6439,,,
+5,10-31,forecast 90 min,ridge_cgm,1664,1.8515,-0.4189,3.0773,,,
+5,10-31,forecast 90 min,gbm_full,1664,1.8006,-0.2458,2.3941,,,
+5,10-31,forecast 120 min,persistence,1583,2.7817,0.3049,4.4686,,,
+5,10-31,forecast 120 min,AAPS:selected,1583,2.9637,-0.9095,3.2164,,,
+5,10-31,forecast 120 min,ridge_cgm,1583,1.9185,-0.4775,3.1623,,,
+5,10-31,forecast 120 min,gbm_full,1583,1.8514,-0.3162,2.3702,,,
+5,10-31,low within 30 min (all),AAPS selected curve,1864,,,,188.0,0.9165,0.5723
+5,10-31,low within 30 min (all),classifier,1864,,,,188.0,0.9094,0.712
+5,10-31,low within 30 min (not low now),AAPS selected curve,1767,,,,108.0,0.8784,0.3264
+5,10-31,low within 30 min (not low now),classifier,1767,,,,108.0,0.853,0.4084
+5,10-31,low within 30 min (not low now),onset classifier,1767,,,,108.0,0.8454,0.3985
+5,10-31,low within 60 min (all),AAPS selected curve,1865,,,,274.0,0.8341,0.436
+5,10-31,low within 60 min (all),classifier,1865,,,,274.0,0.8766,0.6816
+5,10-31,low within 60 min (not low now),AAPS selected curve,1768,,,,193.0,0.7942,0.3015
+5,10-31,low within 60 min (not low now),classifier,1768,,,,193.0,0.8337,0.4775
+5,10-31,low within 60 min (not low now),onset classifier,1768,,,,193.0,0.8361,0.4949
+6,11-07,forecast 30 min,persistence,2049,1.1596,0.0385,1.6148,,,
+6,11-07,forecast 30 min,AAPS:selected,2049,1.1874,-0.5277,0.9959,,,
+6,11-07,forecast 30 min,ridge_cgm,2049,0.9448,0.018,1.3893,,,
+6,11-07,forecast 30 min,gbm_full,2049,0.939,0.0577,1.5996,,,
+6,11-07,forecast 60 min,persistence,2031,1.8193,0.0401,3.5761,,,
+6,11-07,forecast 60 min,AAPS:selected,2031,1.9775,-0.818,1.3922,,,
+6,11-07,forecast 60 min,ridge_cgm,2031,1.4229,0.0151,2.9715,,,
+6,11-07,forecast 60 min,gbm_full,2031,1.3844,0.0874,2.9842,,,
+6,11-07,forecast 90 min,persistence,1826,2.1525,0.0927,4.5998,,,
+6,11-07,forecast 90 min,AAPS:selected,1826,2.3795,-0.7683,2.9133,,,
+6,11-07,forecast 90 min,ridge_cgm,1826,1.5957,0.0249,3.9076,,,
+6,11-07,forecast 90 min,gbm_full,1826,1.5444,0.0281,3.8502,,,
+6,11-07,forecast 120 min,persistence,1744,2.2929,0.1349,4.7677,,,
+6,11-07,forecast 120 min,AAPS:selected,1744,2.5502,-0.773,2.8619,,,
+6,11-07,forecast 120 min,ridge_cgm,1744,1.6002,0.0218,3.7795,,,
+6,11-07,forecast 120 min,gbm_full,1744,1.5599,-0.0519,3.7123,,,
+6,11-07,low within 30 min (all),AAPS selected curve,2062,,,,206.0,0.9402,0.6721
+6,11-07,low within 30 min (all),classifier,2062,,,,206.0,0.9443,0.8056
+6,11-07,low within 30 min (not low now),AAPS selected curve,1947,,,,106.0,0.902,0.4026
+6,11-07,low within 30 min (not low now),classifier,1947,,,,106.0,0.8986,0.4941
+6,11-07,low within 30 min (not low now),onset classifier,1947,,,,106.0,0.9117,0.5442
+6,11-07,low within 60 min (all),AAPS selected curve,2053,,,,299.0,0.8797,0.587
+6,11-07,low within 60 min (all),classifier,2053,,,,299.0,0.8599,0.6708
+6,11-07,low within 60 min (not low now),AAPS selected curve,1940,,,,201.0,0.8384,0.4198
+6,11-07,low within 60 min (not low now),classifier,1940,,,,201.0,0.7978,0.383
+6,11-07,low within 60 min (not low now),onset classifier,1940,,,,201.0,0.7928,0.3909

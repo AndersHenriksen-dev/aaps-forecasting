@@ -1,0 +1,307 @@
+{% extends "base.html" %}
+{% from "macros.html" import glucose_head, glucose_cells, change_values, changes_table %}
+{% block title %}{{ page.name }} | {{ title }}{% endblock %}
+{% block head %}
+<style>
+.recommend { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.cases-nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+.cases-nav button { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 6px; cursor: pointer; border: 1px solid var(--axis); background: none; color: var(--ink); }
+.cases-nav button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.chart { width: 100%; min-height: 120px; }
+.chart svg { overflow: visible; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink2); margin: 4px 0 8px; }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle; background: var(--swatch); }
+details { margin-top: 8px; } summary { cursor: pointer; color: var(--ink2); font-size: 14px; }
+ol.sources li { margin-bottom: 6px; }
+</style>
+{% endblock %}
+{% block main %}
+<h1>{{ page.name }}</h1>
+<p><span class="chip {{ page.status }}">{{ status_labels[page.status] }}</span>
+  <span class="muted small">{{ page.confidence }} confidence</span></p>
+
+<div class="card recommend">
+  <dl class="values">
+    <dt>Now</dt><dd>{{ page.current }}</dd>
+    <dt>Recommended</dt><dd>{{ page.recommended }}</dd>
+  </dl>
+  <p style="margin:4px 0 0">{{ page.summary }}</p>
+</div>
+
+{% if page.blocks and page.status == "wait" %}
+<h2>By time of day now <span class="muted small">({{ page.unit }})</span></h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Time</th><th class="num">Now</th></tr></thead>
+  <tbody>
+  {% for block in page.blocks %}
+    <tr><td style="white-space:nowrap">{{ block.start }}-{{ block.end }}</td><td class="num">{{ '%g' % block.current }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% elif page.blocks %}
+<h2>By time of day <span class="muted small">({{ page.unit }})</span></h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Time</th><th class="num">Now</th><th class="num">New</th><th class="num">Change</th></tr></thead>
+  <tbody>
+  {% for block in page.blocks %}
+    <tr class="block">
+      <td style="white-space:nowrap">{{ block.start }}-{{ block.end }}</td>
+      <td class="num">{{ '%g' % block.current }}</td>
+      <td class="num"><strong>{{ '%g' % block.proposed }}</strong></td>
+      <td class="num {{ 'up' if block.change > 0 else 'down' if block.change < 0 else 'muted' }}">
+        {{ '%+.0f%%' % (block.change * 100) if block.change else 'no change' }}</td>
+    </tr>
+    <tr class="why"><td colspan="4" class="muted small">{{ block.basis }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% if page.unit == "g/U" %}<p class="muted small">A lower carb ratio gives more insulin for the same carbs.</p>{% endif %}
+{% if not page.overview or page.overview.kind != "basal_by_hour" %}
+<div class="legend" id="blocks-legend"></div>
+<div class="chart" id="blocks" role="img" aria-label="{{ page.name }} now and recommended through the day"></div>
+{% endif %}
+{% endif %}
+
+{% if page.reasons %}
+<h2>Why</h2>
+<ul>{% for reason in page.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+{% endif %}
+
+{% if page.overview %}
+<h2>Since the last settings change</h2>
+<div class="legend" id="overview-legend"></div>
+<div class="chart" id="overview" role="img" aria-label="Overview chart for {{ page.name }}"></div>
+{% endif %}
+
+{% if page.cases %}
+<h2>Cases from the data</h2>
+<p class="muted small">Glucose with the 3.9 to 10.0 range shaded, and below it the basal AAPS delivered against the schedule,
+with boluses and carbs marked. The shaded column is the case itself. Hover for values.</p>
+<div class="cases-nav" id="cases-nav"></div>
+<p id="case-caption"></p>
+<div class="legend">
+  <span style="--swatch: var(--ink)">glucose</span>
+  <span style="--swatch: var(--aaps)">basal AAPS delivered</span>
+  <span style="--swatch: var(--muted)">scheduled basal</span>
+  <span style="--swatch: var(--fourth)">bolus</span>
+  <span style="--swatch: var(--third)">carbs</span>
+</div>
+<div class="chart" id="case-glucose" role="img" aria-label="Glucose during the selected case"></div>
+<div class="chart" id="case-insulin" role="img" aria-label="Insulin during the selected case"></div>
+<details><summary>Show the case as a table</summary><div class="table-wrap" id="case-table"></div></details>
+{% endif %}
+
+<h2>The guidance</h2>
+<p>{{ page.rule }}</p>
+<ol class="sources">
+{% for source in page.sources %}
+  <li><a href="{{ source.url }}" rel="noopener" target="_blank">{{ source.title }}</a> <span class="muted small">{{ source.publisher }}</span></li>
+{% endfor %}
+</ol>
+
+<h2>How to change it in AAPS</h2>
+<div class="card"><dl class="values">
+  <dt>Where</dt><dd>{{ page.aaps_path }}</dd>
+  <dt>Step size</dt><dd>{{ page.step }}</dd>
+</dl></div>
+
+<h2>History</h2>
+{{ changes_table(page.history, archives, page.key ~ ".html") }}
+{% for change in page.history if change.rows %}
+<h3 id="{{ change.anchor }}">{{ change.when }}: {{ page.tab }}</h3>
+{{ change_values(change.rows) }}
+<div class="table-wrap"><table><thead><tr>{{ glucose_head() }}</tr></thead><tbody><tr>{{ glucose_cells(change.summary) }}</tr></tbody></table></div>
+{% endfor %}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/d3@{{ d3_version }}/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@observablehq/plot@{{ plot_version }}/dist/plot.umd.min.js"></script>
+<script type="application/json" id="page-data">{{ data | safe }}</script>
+<script>
+(() => {
+  const DATA = JSON.parse(document.getElementById("page-data").textContent);
+  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
+  const colours = () => ({
+    ink: css("ink"), ink2: css("ink2"), muted: css("muted"), grid: css("grid"), surface: css("surface"),
+    aaps: css("aaps"), third: css("third"), fourth: css("fourth"), band: css("range-fill"), change: css("change"),
+  });
+  const time = (ms) => new Date(ms);
+  const fmtTime = d3.timeFormat("%a %d %b %H:%M");
+  const width = (el) => Math.max(300, el.clientWidth);
+  const ticks = (el) => (width(el) < 520 ? 4 : 8);
+  const style = (c) => ({ background: "transparent", color: c.ink2, fontSize: "13px", overflow: "visible" });
+
+  function render(el, plot) { el.replaceChildren(plot); }
+
+  function lowsByHour(el, rows, c) {
+    return Plot.plot({
+      width: width(el), height: 260, style: style(c), marginLeft: 44,
+      x: { label: "Local hour the low started", tickFormat: (h) => (h % (width(el) < 520 ? 6 : 3) === 0 ? `${String(h).padStart(2, "0")}:00` : ""), type: "band" },
+      y: { label: "Lows", grid: true },
+      marks: [
+        Plot.barY(rows, { x: "hour", y: "lows", fill: c.aaps, rx: 3, inset: 1 }),
+        Plot.ruleY([0], { stroke: c.muted }),
+        Plot.tip(rows, Plot.pointerX({ x: "hour", y: "lows", title: (d) => `${String(d.hour).padStart(2, "0")}:00: ${d.lows} lows` })),
+      ],
+    });
+  }
+
+  function basalByHour(el, rows, c) {
+    const long = rows.flatMap((d) => [
+      { hour: d.hour, rate: d.scheduled, series: "scheduled" },
+      { hour: d.hour, rate: d.delivered, series: "AAPS while fasting" },
+      { hour: d.hour, rate: d.proposed, series: "proposed" },
+    ]).filter((d) => d.rate !== null);
+    const colour = { scheduled: c.muted, "AAPS while fasting": c.aaps, proposed: c.fourth };
+    document.getElementById("overview-legend").innerHTML = Object.entries(colour)
+      .map(([k, v]) => `<span style="--swatch:${v}">${k}</span>`).join("");
+    return Plot.plot({
+      width: width(el), height: 280, style: style(c), marginLeft: 44,
+      x: { label: "Local hour", domain: [0, 23], ticks: ticks(el), tickFormat: (h) => `${String(h).padStart(2, "0")}:00` },
+      y: { label: "Basal (U/h)", grid: true, domain: [0, d3.max(long, (d) => d.rate) * 1.1] },
+      marks: [
+        Plot.line(long, { x: "hour", y: "rate", z: "series", stroke: (d) => colour[d.series], strokeWidth: 2, curve: "step" }),
+        Plot.dot(long.filter((d) => d.series === "AAPS while fasting"), { x: "hour", y: "rate", fill: c.aaps, r: 4, stroke: c.surface, strokeWidth: 2 }),
+        Plot.tip(long, Plot.pointer({ x: "hour", y: "rate", title: (d) => `${String(d.hour).padStart(2, "0")}:00 ${d.series}: ${d.rate.toFixed(2)} U/h` })),
+      ],
+    });
+  }
+
+  function mealOutcomes(el, rows, c) {
+    document.getElementById("overview-legend").innerHTML = `<span style="--swatch:${c.third}">one clean meal</span><span style="--swatch:${c.band}">within 1.7 mmol/L of the start</span>`;
+    return Plot.plot({
+      width: width(el), height: 280, style: style(c), marginLeft: 44,
+      x: { label: "Local time of the meal", domain: [0, 24], ticks: ticks(el), tickFormat: (h) => `${String(h).padStart(2, "0")}:00` },
+      y: { label: "Glucose 4 h later minus before (mmol/L)", grid: true },
+      marks: [
+        Plot.rectY([0], { x1: 0, x2: 24, y1: -1.7, y2: 1.7, fill: c.band }),
+        Plot.ruleY([0], { stroke: c.muted }),
+        Plot.dot(rows, { x: "hour", y: "change", r: (d) => 3 + d.grams / 15, fill: c.third, stroke: c.surface, strokeWidth: 2 }),
+        Plot.tip(rows, Plot.pointer({ x: "hour", y: "change", title: (d) => `${d.grams} g, ${d.bolus_u} U\n${d.change > 0 ? "+" : ""}${d.change} mmol/L after 4 h\n${d.verdict}` })),
+      ],
+    });
+  }
+
+  function corrections(el, rows, c) {
+    document.getElementById("overview-legend").innerHTML = `<span style="--swatch:${c.fourth}">one correction</span><span style="--swatch:${c.band}">3.9 to 10.0 mmol/L</span>`;
+    return Plot.plot({
+      width: width(el), height: 280, style: style(c), marginLeft: 44,
+      x: { label: "Glucose at the correction (mmol/L)", grid: true },
+      y: { label: "Lowest glucose in the next 4 h (mmol/L)", grid: true, domain: [2, 12] },
+      marks: [
+        Plot.rectY([0], { y1: DATA.low, y2: DATA.high, fill: c.band }),
+        Plot.dot(rows, { x: "bg_start", y: "bg_nadir", r: (d) => 3 + d.units * 1.5, fill: c.fourth, stroke: c.surface, strokeWidth: 2 }),
+        Plot.tip(rows, Plot.pointer({ x: "bg_start", y: "bg_nadir", title: (d) => `${d.units} U at ${d.bg_start}\nlowest ${d.bg_nadir}, after 4 h ${d.bg_end}\n${d.verdict}` })),
+      ],
+    });
+  }
+
+  function blocksChart(el, blocks, c) {
+    const hour = (s) => Number(s.slice(0, 2)) + Number(s.slice(3, 5)) / 60;
+    const steps = (key) => [
+      ...blocks.map((b) => ({ hour: hour(b.start), value: b[key], block: `${b.start} to ${b.end}` })),
+      { hour: 24, value: blocks[blocks.length - 1][key], block: "" },
+    ];
+    const series = { now: { colour: c.muted, rows: steps("current") }, recommended: { colour: c.fourth, rows: steps("proposed") } };
+    document.getElementById("blocks-legend").innerHTML = Object.entries(series)
+      .map(([k, v]) => `<span style="--swatch:${v.colour}">${k}</span>`).join("");
+    const all = [...series.now.rows, ...series.recommended.rows];
+    return Plot.plot({
+      width: width(el), height: 220, style: style(c), marginLeft: 44,
+      x: { label: "Local time", domain: [0, 24], ticks: ticks(el), tickFormat: (h) => `${String(h).padStart(2, "0")}:00` },
+      y: { label: DATA.unit, grid: true, domain: [0, d3.max(all, (d) => d.value) * 1.15] },
+      marks: [
+        Plot.line(series.now.rows, { x: "hour", y: "value", stroke: c.muted, strokeWidth: 2, curve: "step-after", strokeDasharray: "4,3" }),
+        Plot.line(series.recommended.rows, { x: "hour", y: "value", stroke: c.fourth, strokeWidth: 2.5, curve: "step-after" }),
+        Plot.tip(blocks.map((b) => ({ hour: hour(b.start), ...b })), Plot.pointerX({
+          x: "hour", y: "proposed",
+          title: (d) => `${d.start} to ${d.end}\nnow ${d.current} ${DATA.unit}\nrecommended ${d.proposed} ${DATA.unit}`,
+        })),
+      ],
+    });
+  }
+
+  const OVERVIEWS = { lows_by_hour: lowsByHour, basal_by_hour: basalByHour, meal_outcomes: mealOutcomes, corrections };
+
+  function caseCharts(item, c) {
+    const t = item.trace;
+    const cgm = t.cgm_t.map((ms, i) => ({ t: time(ms), bg: t.cgm[i] }));
+    const basal = t.basal_t.map((ms, i) => ({ t: time(ms), scheduled: t.scheduled[i], delivered: t.delivered[i] }));
+    const bolus = t.bolus_t.map((ms, i) => ({ t: time(ms), u: t.bolus[i] }));
+    const carbs = t.carbs_t.map((ms, i) => ({ t: time(ms), g: t.carbs[i] }));
+    const domain = d3.extent([...cgm.map((d) => d.t), ...basal.map((d) => d.t)]);
+    const span = { x1: time(item.start), x2: time(item.end) };
+    const gEl = document.getElementById("case-glucose");
+    const iEl = document.getElementById("case-insulin");
+    const yMax = Math.max(12, d3.max(cgm, (d) => d.bg) + 1);
+    const glucose = Plot.plot({
+      width: width(gEl), height: 260, style: style(c), marginLeft: 44,
+      x: { domain, type: "time", label: null, ticks: width(gEl) < 520 ? 4 : 8, tickFormat: d3.timeFormat("%H:%M") },
+      y: { label: "Glucose (mmol/L)", domain: [0, yMax], grid: true },
+      marks: [
+        Plot.rectY([span], { x1: "x1", x2: "x2", y1: 0, y2: yMax, fill: c.grid, fillOpacity: 0.6 }),
+        Plot.rectY([0], { x1: domain[0], x2: domain[1], y1: DATA.low, y2: DATA.high, fill: c.band }),
+        Plot.line(cgm, { x: "t", y: "bg", stroke: c.ink, strokeWidth: 2 }),
+        Plot.dot(carbs, { x: "t", y: yMax - 0.6, r: 6, fill: c.third, stroke: c.surface, strokeWidth: 2 }),
+        Plot.text(carbs, { x: "t", y: yMax - 0.6, text: (d) => `${d.g} g`, dx: 10, textAnchor: "start", fill: c.ink2 }),
+        Plot.tip(cgm, Plot.pointerX({ x: "t", y: "bg", title: (d) => `${fmtTime(d.t)}\n${d.bg.toFixed(1)} mmol/L` })),
+      ],
+    });
+    const iMax = Math.max(1, d3.max(basal, (d) => Math.max(d.delivered, d.scheduled)) * 1.25);
+    const insulin = Plot.plot({
+      width: width(iEl), height: 180, style: style(c), marginLeft: 44,
+      x: { domain, type: "time", label: null, ticks: width(gEl) < 520 ? 4 : 8, tickFormat: d3.timeFormat("%H:%M") },
+      y: { label: "Basal (U/h)", domain: [0, iMax], grid: true },
+      marks: [
+        Plot.rectY([span], { x1: "x1", x2: "x2", y1: 0, y2: iMax, fill: c.grid, fillOpacity: 0.6 }),
+        Plot.areaY(basal, { x: "t", y: "delivered", fill: c.aaps, fillOpacity: 0.85, curve: "step-after" }),
+        Plot.line(basal, { x: "t", y: "scheduled", stroke: c.muted, strokeWidth: 2, curve: "step-after", strokeDasharray: "4,3" }),
+        Plot.ruleX(bolus, { x: "t", y1: 0, y2: iMax * 0.92, stroke: c.fourth, strokeWidth: 2 }),
+        Plot.text(bolus, { x: "t", y: iMax * 0.96, text: (d) => `${d.u} U`, fill: c.ink2 }),
+        Plot.tip(basal, Plot.pointerX({ x: "t", y: "delivered", title: (d) => `${fmtTime(d.t)}\nAAPS ${d.delivered.toFixed(2)} U/h, scheduled ${d.scheduled.toFixed(2)}` })),
+      ],
+    });
+    render(gEl, glucose);
+    render(iEl, insulin);
+    const rows = cgm.filter((_, i) => i % 3 === 0).map((d) => `<tr><td>${fmtTime(d.t)}</td><td>${d.bg.toFixed(1)}</td></tr>`).join("");
+    document.getElementById("case-table").innerHTML = `<table><thead><tr><th>Time</th><th>Glucose (mmol/L)</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+
+  let selected = 0;
+  function draw() {
+    const c = colours();
+    const blocksEl = document.getElementById("blocks");
+    if (blocksEl && DATA.blocks.length && DATA.status !== "wait") render(blocksEl, blocksChart(blocksEl, DATA.blocks, c));
+    if (DATA.overview) {
+      const el = document.getElementById("overview");
+      render(el, OVERVIEWS[DATA.overview.kind](el, DATA.overview.rows, c));
+    }
+    if (DATA.cases.length) {
+      const item = DATA.cases[selected];
+      document.getElementById("case-caption").textContent = item.caption;
+      caseCharts(item, c);
+    }
+  }
+
+  if (DATA.cases.length) {
+    const nav = document.getElementById("cases-nav");
+    DATA.cases.forEach((item, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = item.label; b.setAttribute("aria-pressed", String(i === 0));
+      b.addEventListener("click", () => {
+        selected = i;
+        nav.querySelectorAll("button").forEach((x, j) => x.setAttribute("aria-pressed", String(j === i)));
+        draw();
+      });
+      nav.appendChild(b);
+    });
+  }
+  draw();
+  let timer;
+  window.addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(draw, 150); });
+  window.addEventListener("themechange", draw);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,5 @@
+run,data_from,data_to,wf_folds,wf_MAE30_gbm,wf_MAE30_AAPS,wf_MAE60_gbm,wf_MAE60_AAPS,wf_MAE120_gbm,wf_MAE120_AAPS,wf_PRAUC_onset30_clf,wf_PRAUC_onset30_AAPS,wf_PRAUC_onset60_clf,wf_PRAUC_onset60_AAPS,split_MAE60_gru,split_MAE60_tcn,failed_steps,note
+2026-11-14 22:06,2026-09-04,2026-11-14,7,0.833,1.088,1.305,1.888,1.618,2.472,0.535,0.459,0.455,0.406,1.38,1.38,,
+2026-11-14 22:15,2026-09-04,2026-11-14,7,0.837,1.088,1.324,1.888,1.608,2.472,0.535,0.459,0.467,0.406,1.38,1.38,,ablation: with carb-episode features
+2026-11-14 22:19,2026-09-04,2026-11-14,7,0.833,1.088,1.305,1.888,1.618,2.472,0.535,0.459,0.455,0.406,1.38,1.38,,
+2026-11-14 22:33,2026-09-04,2026-11-14,7,0.826,1.077,1.297,1.876,1.595,2.451,0.53,0.461,0.45,0.406,1.36,1.35,,after dropping CGM values below 39 mg/dL (sensor artifacts)

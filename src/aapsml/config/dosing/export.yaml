@@ -1,0 +1,5 @@
+# Read by lib/dosing/export.py.
+schema_version: 2   # raise when the JSON layout changes, so the phone refuses a model it cannot read
+golden_rows: 200    # real rows written with their expected outputs, the parity test for the phone's port
+raw_rows: 50        # of those, how many also carry the raw readings, treatments and basal, to test the phone's features
+seed: 7             # which rows: fixed, so the golden file only changes when the data or models do

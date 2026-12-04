@@ -1,0 +1,6 @@
+# Read by lib/forecasting/carbs.py. Episode gap, lookback and bolus lead are shared with features.yaml.
+small_total_g: 15                          # "small, unbolused": less than this in total and no bolus
+series_min_entries: 3                      # "series": at least this many entries
+hours_since_start_bins: [0, 1, 2, 3, 4, 6] # time since an episode started, in hours
+horizons: [60, 120]                        # forecast horizons to compare after carbs
+methods: [AAPS:selected, gbm_full, persistence]

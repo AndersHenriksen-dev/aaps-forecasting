@@ -1,0 +1,12 @@
+# Read by lib/forecasting/models.py.
+horizons: [30, 60, 90, 120]   # forecast horizons in minutes
+test_fraction: 0.3            # the latest 30% of forecast origins are the test period
+trend_minutes: [0, 5, 10, 15] # readings the linear-trend forecast fits its slope to
+ridge_alpha: 1.0
+gbm:                          # shared by every gradient-boosted model, including classifiers and quantiles
+  max_iter: 500
+  learning_rate: 0.05
+  max_leaf_nodes: 31
+  min_samples_leaf: 40
+  l2_regularization: 1.0
+  validation_fraction: 0.15   # held out of each fit for early stopping

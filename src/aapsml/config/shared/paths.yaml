@@ -1,0 +1,8 @@
+# Read by lib/shared/paths.py: folders relative to the project root.
+raw: data/raw              # mirror of Nightscout documents (not committed)
+processed: data/processed  # parquet tables built from the mirror (not committed)
+reports: reports           # summary results
+figures: docs/figures      # light-theme figures; the dark theme goes in a "dark" subfolder
+site: site                 # the local tuning website (not committed: it holds health data)
+snapshots: data/site_snapshots  # what the site showed before each settings change (not committed)
+query: data/query          # the data as tables to query, with schema.json (not committed)

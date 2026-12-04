@@ -1,0 +1,3 @@
+# Read by lib/forecasting/importance.py.
+horizon: 60   # explain the 60-minute forecast
+repeats: 5    # shuffles per group; the spread across them is the error bar

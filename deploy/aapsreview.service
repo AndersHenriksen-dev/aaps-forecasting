@@ -1,0 +1,36 @@
+# The settings review on the Nightscout VM: fetch new data, rebuild the tables, the tuning site with review.json, and
+# the query tables the Claude connector reads.
+# Started every 6 hours by aapsreview.timer; installed by deploy/install.sh.
+[Unit]
+Description=AAPS settings review: refresh the data and rebuild the tuning site
+After=network-online.target mongod.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=aapsreview
+Group=aapsreview
+EnvironmentFile=/etc/aapsreview/env
+Environment=MPLCONFIGDIR=/var/lib/aapsreview/.cache/matplotlib
+WorkingDirectory=/var/lib/aapsreview/app
+ExecStart=/var/lib/aapsreview/venv/bin/aapsml download
+ExecStart=/var/lib/aapsreview/venv/bin/aapsml tables
+ExecStart=/var/lib/aapsreview/venv/bin/aapsml site
+ExecStart=/var/lib/aapsreview/venv/bin/aapsml query-tables --out /var/lib/aapsquery
+# The VM is a free-tier e2-micro shared with Nightscout and MongoDB, and the job needs about 550 MB at its peak.
+# It runs at the lowest priority, is pushed to swap before anything else (MemoryHigh), and is the first thing the
+# kernel stops if memory ever runs out (OOMScoreAdjust), so Nightscout keeps answering the phone throughout.
+Nice=19
+IOSchedulingClass=idle
+CPUQuota=60%
+MemoryHigh=450M
+MemoryMax=900M
+OOMScoreAdjust=900
+# New files are readable by the service and its folder's group only: nginx (www-data) reads the site, the connector
+# (aapsconnector) the query tables.
+UMask=0027
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/aapsreview /var/lib/aapsquery

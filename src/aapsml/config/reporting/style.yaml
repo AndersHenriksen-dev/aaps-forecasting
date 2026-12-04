@@ -1,0 +1,44 @@
+# Read by lib/reporting/style.py. Colours from the reference data-viz palette; ramps run from "few" to "many".
+font: Segoe UI
+dpi: 200
+themes:
+  light:
+    surface: "#fcfcfb"
+    ink: "#0b0b0b"
+    ink2: "#52514e"
+    muted: "#898781"
+    grid: "#e1e0d9"
+    axis: "#c3c2b7"
+    model: "#2a78d6"       # blue: the learned model, in every figure
+    aaps: "#eb6834"        # orange: AAPS (oref), in every figure
+    third: "#1baf7a"       # aqua: a third series in figures without model or AAPS
+    fourth: "#6250d6"      # violet
+    range_fill: "#f0efec"
+    band_outer: "#e6e5e0"
+    band_inner: "#c9c8c1"
+    oranges: ["#fcfcfb", "#fbe0d4", "#f6bb9f", "#f1946d", "#eb6834", "#c4501f", "#9a3c14", "#6e2a0c"]
+    blues: ["#fcfcfb", "#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"]
+    diverging: ["#a82a2a", "#e34948", "#f2a3a2", "#f0efec", "#9ec5f4", "#3987e5", "#184f95"]  # low red, neutral, high blue
+  dark:
+    surface: "#1a1a19"
+    ink: "#f0efec"
+    ink2: "#c3c2b7"
+    muted: "#898781"
+    grid: "#2c2c2a"
+    axis: "#383835"
+    model: "#3987e5"
+    aaps: "#d95926"
+    third: "#199e70"
+    fourth: "#9085e9"
+    range_fill: "#242423"
+    band_outer: "#2e2e2c"
+    band_inner: "#4a4a46"
+    oranges: ["#1a1a19", "#3b2116", "#6b3018", "#a3431c", "#d95926", "#e98559", "#f3b08f", "#fbe0d4"]
+    blues: ["#1a1a19", "#16263b", "#184f95", "#256abf", "#3987e5", "#6da7ec", "#9ec5f4", "#cde2fb"]
+    diverging: ["#f2a3a2", "#e66767", "#8f3232", "#383835", "#1c5cab", "#3987e5", "#9ec5f4"]
+ranges:   # international consensus ranges; status colours, always shown with their labels
+  - {label: "Very low (< 3.0)", low: 0.0, high: 3.0, colour: "#d03b3b"}
+  - {label: "Low (3.0–3.9)", low: 3.0, high: 3.9, colour: "#ec835a"}
+  - {label: "In range (3.9–10)", low: 3.9, high: 10.0, colour: "#0ca30c"}
+  - {label: "High (10–13.9)", low: 10.0, high: 13.9, colour: "#fab219"}
+  - {label: "Very high (> 13.9)", low: 13.9, high: 99.0, colour: "#c98500"}

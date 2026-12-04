@@ -1,0 +1,6 @@
+# Read by lib/site/build.py.
+title: AAPS tuning
+plot_version: 0.6.16    # Observable Plot, loaded from jsDelivr at this exact version
+d3_version: 7.9.0       # d3, which Plot needs
+host: 127.0.0.1         # localhost only: the site holds health data
+port: 8000

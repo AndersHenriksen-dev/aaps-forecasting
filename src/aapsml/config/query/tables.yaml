@@ -1,0 +1,9 @@
+# Read by lib/query/tables.py: how meals are cut from the carb entries and how their bolus timing is classified.
+sitting_gap_min: 30         # carb entries closer than this are one sitting (one meal)
+bolus_before_min: 60        # boluses up to this long before a meal's first carbs belong to it ...
+bolus_after_min: 180        # ... and up to this long after its last carbs, unless the next meal has started
+on_time_min: 10             # a first bolus within this many minutes of the first carbs is "at the meal"
+upfront_until_min: 15       # boluses up to this long after the first carbs are the meal's upfront dose
+later_min_u: 0.5            # later boluses adding up to at least this count as a split dose
+outcome_hours: 4            # meal outcomes are read over this long after the first carbs
+reading_tolerance_min: 5    # how far a reading may be from a time to stand for it

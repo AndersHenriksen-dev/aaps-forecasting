@@ -1,0 +1,14 @@
+# Read by lib/settings/examples.py.
+min_fasting_hours: 4          # shorter fasting stretches say little about basal (AAPS docs suggest 8-hour fasts)
+basal_test_hours: 6            # a stretch this long counts as a basal test (Walsh: 6 to 8 hours)
+basal_test_start_range: [4.0, 8.0]  # and only when it starts in this range, not while correcting a high or low
+max_reading_gap_min: 15       # a gap in CGM readings longer than this ends a stretch or a low
+basal_ratio_tolerance: 0.2    # delivered basal within 20% of the schedule counts as the schedule being about right
+return_tolerance_mmol: 1.7    # Walsh's tests: glucose within 30 mg/dL (1.7 mmol/L) of the start or target
+meal_outcome_hours: 4         # meal and correction outcomes are read once the bolus has mostly acted
+correction_min_bg: 8.0        # a bolus without carbs counts as a correction when glucose was at least this high
+correction_hours: 4           # how long after a correction its outcome is read
+correction_carb_free_hours: 3 # no carbs this long before a correction (Walsh's clear-out period)
+low_lookback_hours: 2         # what happened in this window before each low
+trace_before_hours: 1         # charts show this much before a case
+trace_after_hours: 1          # and this much after it ends

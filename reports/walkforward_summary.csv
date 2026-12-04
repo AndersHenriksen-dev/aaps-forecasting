@@ -1,0 +1,27 @@
+task,method,metric,folds,mean,std,min,max,folds_better_than_AAPS
+forecast 30 min,persistence,MAE,7,1.087,0.082,1.02,1.24,3.0
+forecast 30 min,AAPS:selected,MAE,7,1.077,0.156,0.921,1.374,
+forecast 30 min,ridge_cgm,MAE,7,0.858,0.087,0.778,1.008,7.0
+forecast 30 min,gbm_full,MAE,7,0.826,0.091,0.719,0.94,7.0
+forecast 60 min,persistence,MAE,7,1.765,0.126,1.66,2.019,7.0
+forecast 60 min,AAPS:selected,MAE,7,1.876,0.21,1.664,2.299,
+forecast 60 min,ridge_cgm,MAE,7,1.371,0.108,1.257,1.587,7.0
+forecast 60 min,gbm_full,MAE,7,1.297,0.128,1.134,1.502,7.0
+forecast 90 min,persistence,MAE,7,2.132,0.174,2.031,2.515,7.0
+forecast 90 min,AAPS:selected,MAE,7,2.254,0.208,2.083,2.671,
+forecast 90 min,ridge_cgm,MAE,7,1.553,0.144,1.405,1.852,7.0
+forecast 90 min,gbm_full,MAE,7,1.515,0.151,1.372,1.801,7.0
+forecast 120 min,persistence,MAE,7,2.319,0.206,2.198,2.782,6.0
+forecast 120 min,AAPS:selected,MAE,7,2.451,0.255,2.211,2.964,
+forecast 120 min,ridge_cgm,MAE,7,1.6,0.156,1.423,1.919,7.0
+forecast 120 min,gbm_full,MAE,7,1.595,0.153,1.403,1.851,7.0
+low within 30 min (all),AAPS selected curve,PR_AUC,7,0.69,0.091,0.572,0.834,
+low within 30 min (all),classifier,PR_AUC,7,0.84,0.064,0.712,0.898,7.0
+low within 30 min (not low now),AAPS selected curve,PR_AUC,7,0.461,0.101,0.326,0.644,
+low within 30 min (not low now),classifier,PR_AUC,7,0.527,0.092,0.408,0.648,5.0
+low within 30 min (not low now),onset classifier,PR_AUC,7,0.53,0.085,0.398,0.637,6.0
+low within 60 min (all),AAPS selected curve,PR_AUC,7,0.576,0.126,0.396,0.751,
+low within 60 min (all),classifier,PR_AUC,7,0.73,0.047,0.671,0.794,7.0
+low within 60 min (not low now),AAPS selected curve,PR_AUC,7,0.406,0.124,0.236,0.57,
+low within 60 min (not low now),classifier,PR_AUC,7,0.44,0.074,0.364,0.566,4.0
+low within 60 min (not low now),onset classifier,PR_AUC,7,0.45,0.08,0.341,0.569,4.0

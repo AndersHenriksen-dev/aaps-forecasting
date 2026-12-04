@@ -1,0 +1,6 @@
+# Read by lib/settings/history.py.
+change_group_minutes: 60   # edits this close together are one change: AAPS saves each profile edit as its own switch
+lead_in_hours: 6           # treatments this long before a period count for "hours since the last carbs or bolus"
+min_review_days: 2         # a period shorter than this is too short to recommend from
+very_low_mmol: 3.0         # consensus level 2 hypoglycaemia (54 mg/dL)
+very_high_mmol: 13.9       # consensus level 2 hyperglycaemia (250 mg/dL)

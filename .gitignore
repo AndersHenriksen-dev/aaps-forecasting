@@ -1,0 +1,10 @@
+.env
+__pycache__/
+.venv/
+data/
+reports/*.parquet
+*.local.md
+*.egg-info/
+.pytest_cache/
+/site/
+/build/

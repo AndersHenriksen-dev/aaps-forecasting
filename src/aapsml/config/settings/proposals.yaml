@@ -1,0 +1,15 @@
+# Read by lib/settings/proposals.py.
+fasting_hours_after_carbs: 4     # fasting: no carbs entered for this long ...
+fasting_hours_after_bolus: 3     # ... no bolus for this long, and no carbs on board in AAPS's view
+min_fasting_hours_per_block: 10  # a basal block needs this much fasting time before a proposal is made
+meal_window_hours: 4             # a clean meal is followed by no other carb entry for this long
+meal_min_grams: 15               # smaller entries are snacks or hypo treatment, not meals
+min_meals_per_block: 5           # a carb-ratio block needs this many clean meals before a proposal is made
+isf_min_bg: 4.0                  # leave out readings during lows, when hypo treatment distorts the change
+max_change_fraction: 0.2         # a proposal moves at most 20% from the current value per round
+max_time_below_range: 0.04       # consensus: under 4% of readings below 3.9 mmol/L
+target_raise_mmol: 0.5           # proposed rise of the low target in hours above that limit
+meal_return_mmol: 1.7             # a meal ended low or high when glucose 4 h later is this far from the start (Walsh)
+basal_step: 0.05                 # Omnipod Dash sets basal in 0.05 U/h steps; proposals round to it, towards the current value
+isf_step: 0.1                    # ISF and carb ratio are rounded to one decimal, as the AAPS profile editor shows them
+carb_ratio_step: 0.1

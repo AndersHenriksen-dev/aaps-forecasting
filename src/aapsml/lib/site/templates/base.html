@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ title }}{% endblock %}</title>
+<style>
+:root {
+{%- for name, value in themes.light.items() if value is string %}
+  --{{ name | replace('_', '-') }}: {{ value }};
+{%- endfor %}
+  --change: #c4501f; --keep: #1baf7a; --later: #6250d6; --wait: #6b6b6b;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+{%- for name, value in themes.dark.items() if value is string %}
+    --{{ name | replace('_', '-') }}: {{ value }};
+{%- endfor %}
+    --change: #e98559; --keep: #199e70; --later: #9085e9; --wait: #a3a3a3;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+{%- for name, value in themes.dark.items() if value is string %}
+  --{{ name | replace('_', '-') }}: {{ value }};
+{%- endfor %}
+  --change: #e98559; --keep: #199e70; --later: #9085e9; --wait: #a3a3a3;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--ink); font: 16px/1.55 "Segoe UI", system-ui, sans-serif; }
+a { color: var(--model); }
+header.site { border-bottom: 1px solid var(--grid); }
+header.site .inner, nav.tabs .inner, main { max-width: 1280px; margin: 0 auto; padding: 0 16px; }
+header.site .inner { display: flex; align-items: center; gap: 16px; min-height: 56px; flex-wrap: wrap; }
+header.site a.home { font-weight: 600; color: var(--ink); text-decoration: none; }
+header.site .spacer { flex: 1; }
+button.theme { background: none; border: 1px solid var(--axis); color: var(--ink2); border-radius: 6px; padding: 4px 10px; cursor: pointer; font: inherit; font-size: 14px; }
+main { padding-top: 24px; padding-bottom: 64px; }
+h1 { font-size: 28px; line-height: 1.2; margin: 8px 0 4px; }
+h2 { font-size: 20px; margin: 36px 0 8px; }
+.muted { color: var(--ink2); }
+.small { font-size: 14px; }
+.chip { display: inline-block; font-size: 13px; font-weight: 600; padding: 2px 10px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.chip.change { color: var(--change); } .chip.keep { color: var(--keep); } .chip.later { color: var(--later); } .chip.wait { color: var(--wait); }
+.card { border: 1px solid var(--grid); border-radius: 10px; padding: 16px 18px; background: var(--range-fill); }
+.values { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
+.values dt { color: var(--ink2); } .values dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--ink2); font-weight: 600; }
+.table-wrap { overflow-x: auto; }
+nav.tabs .inner { display: flex; gap: 4px; min-height: 44px; overflow-x: auto; scrollbar-width: thin; flex-wrap: nowrap; align-items: stretch; }
+nav.tabs a { display: flex; align-items: center; gap: 6px; padding: 0 12px; white-space: nowrap; font-size: 14px; color: var(--ink2);
+  text-decoration: none; border-bottom: 2px solid transparent; }
+nav.tabs a:hover { color: var(--ink); }
+nav.tabs a[aria-current="page"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.dot.change { background: var(--change); } .dot.keep { background: var(--keep); } .dot.later { background: var(--later); } .dot.wait { background: var(--wait); }
+tr.block td { border-bottom: none; padding-bottom: 0; }
+tr.why td { padding-top: 2px; }
+.legend-inline { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink2); margin-top: 12px; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.up { color: var(--change); font-weight: 600; } .down { color: var(--later); font-weight: 600; }
+.archive { margin-bottom: 24px; border-color: var(--later); }
+.caveat { margin-top: 48px; font-size: 14px; color: var(--ink2); border-top: 1px solid var(--grid); padding-top: 16px; }
+</style>
+{% block head %}{% endblock %}
+</head>
+<body>
+<header class="site"><div class="inner">
+  <a class="home" href="index.html">{{ title }}</a>
+  {% if active != "statistics" %}<span class="muted small">data {{ facts.from }} to {{ facts.to }}</span>{% endif %}
+  <span class="spacer"></span>
+  <button class="theme" type="button" id="theme-toggle">Theme</button>
+</div>
+<nav class="tabs" aria-label="Settings"><div class="inner">
+  <a href="index.html"{% if active == "overview" %} aria-current="page"{% endif %}>Overview</a>
+  <a href="{{ '../../' if archive else '' }}statistics.html"{% if active == "statistics" %} aria-current="page"{% endif %}>Statistics</a>
+  {% for tab in pages %}
+  <a href="{{ tab.key }}.html"{% if active == tab.key %} aria-current="page"{% endif %}>
+    <span class="dot {{ tab.status }}" aria-hidden="true"></span>{{ tab.tab }}</a>
+  {% endfor %}
+  <a href="history.html"{% if active == "history" %} aria-current="page"{% endif %}>History</a>
+</div></nav>
+</header>
+<main>
+{% if archive %}
+<div class="card archive"><p style="margin:0"><strong>Archive: the site as it was before the change on {{ archive.change }}.</strong>
+{% if archive.reconstructed %}Rebuilt from the data available just before that change, with today's rules: no copy was
+saved then, so details can differ from what was shown at the time.{% else %}Saved when it was built on {{ archive.built }}.{% endif %}
+<a href="../../index.html">Back to the current site</a>.</p></div>
+{% endif %}
+{% block main %}{% endblock %}
+<p class="caveat">These recommendations come from published guidance applied to past data. They are not medical advice: discuss
+changes with your diabetes care team, change one setting at a time and give each change several days. Built {{ built }}.</p>
+</main>
+<script>
+(() => {
+  const root = document.documentElement;
+  const current = document.querySelector('nav.tabs a[aria-current="page"]');
+  if (current) current.scrollIntoView({ block: "nearest", inline: "center" });
+  try { const saved = localStorage.getItem("theme"); if (saved) root.dataset.theme = saved; } catch (e) {}
+  document.getElementById("theme-toggle").addEventListener("click", () => {
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+    window.dispatchEvent(new Event("themechange"));
+  });
+})();
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

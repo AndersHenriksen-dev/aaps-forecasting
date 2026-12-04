@@ -1,0 +1,3 @@
+# Read by lib/forecasting/walkforward.py.
+first_train_days: 21  # the first three weeks are training only
+fold_days: 7          # each test fold is one week; a leftover under half a week joins the last fold

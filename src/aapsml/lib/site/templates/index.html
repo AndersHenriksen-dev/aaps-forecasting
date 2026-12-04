@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "macros.html" import changes_table %}
+{% block main %}
+<h1>What to change in AAPS, and why</h1>
+<p class="muted">{{ facts.days }} days of loop data from AAPS {{ facts.aaps_version }}. Each setting has its own page with the
+published rule, the evidence from the data and the cases that decided it. The order is the order to try them in.</p>
+{% if facts.pending_change %}
+<div class="card"><p style="margin:0"><strong>The settings changed on {{ facts.pending_change }}: not enough data yet.</strong>
+No setting can be judged until the new settings have 2 days of data, so there are no recommendations until after
+{{ facts.ready }}. The figures below are from the period before the change, {{ facts.since_change or facts.from }} to
+{{ facts.to }}.</p></div>
+{% elif facts.since_change %}
+<p class="muted">The evidence is only the data since the last settings change, on {{ facts.since_change }}: older data
+was collected with different settings. <a href="history.html">History</a> shows each change, what was recommended
+before it and how glucose went afterwards.</p>
+{% endif %}
+
+<div class="card">
+  <dl class="values">
+    <dt>Time in range (3.9 to 10.0)</dt><dd>{{ '%.1f' % (facts.time_in_range * 100) }}% <span class="muted small">(target over 70%)</span></dd>
+    <dt>Below 3.9 mmol/L</dt><dd>{{ '%.1f' % (facts.time_below * 100) }}% <span class="muted small">(target under 4%)</span></dd>
+    <dt>Below 3.0 mmol/L</dt><dd>{{ '%.1f' % (facts.time_very_low * 100) }}% <span class="muted small">(target under 1%)</span></dd>
+    <dt>Total daily dose</dt><dd>{{ facts.tdd }} U, {{ '%.0f' % (facts.basal_share * 100) }}% basal as delivered, {{ '%.0f' % (facts.scheduled_share * 100) }}% as scheduled</dd>
+    <dt>Median autosens ratio</dt><dd>{{ '%.2f' % facts.autosens_median }}</dd>
+  </dl>
+</div>
+
+<h2>Settings</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>#</th><th>Setting</th><th>Now</th><th>Recommended</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for page in pages %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td><a href="{{ page.key }}.html">{{ page.name }}</a></td>
+      <td>{{ page.current }}</td>
+      <td>{{ page.recommended }}</td>
+      <td><span class="chip {{ page.status }}">{{ status_labels[page.status] }}</span>
+        <span class="muted small">{{ page.confidence }} confidence</span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+
+<h2>History</h2>
+{{ changes_table(history.periods | selectattr("anchor") | list, archives, "index.html") }}
+{% endblock %}

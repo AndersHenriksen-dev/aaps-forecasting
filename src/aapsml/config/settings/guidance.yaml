@@ -1,0 +1,100 @@
+# Read by lib/settings/guidance.py: the published guidance behind each recommendation, and where to change it in AAPS.
+sources:
+  consensus_tir:
+    title: "Clinical Targets for Continuous Glucose Monitoring Data Interpretation: Recommendations From the International Consensus on Time in Range"
+    publisher: "Battelino et al., Diabetes Care 2019;42(8):1593-1603"
+    url: "https://doi.org/10.2337/dci19-0028"
+  aaps_profile:
+    title: "Your AAPS profile"
+    publisher: "AAPS documentation"
+    url: "https://androidaps.readthedocs.io/en/latest/SettingUpAaps/YourAapsProfile.html"
+  aaps_features:
+    title: "Key AAPS features (max IOB, max basal, SMB, UAM, autosens limits)"
+    publisher: "AAPS documentation"
+    url: "https://androidaps.readthedocs.io/en/latest/DailyLifeWithAaps/KeyAapsFeatures.html"
+  aaps_ecarbs:
+    title: "Extended carbs (eCarbs)"
+    publisher: "AAPS documentation"
+    url: "https://androidaps.readthedocs.io/en/latest/DailyLifeWithAaps/ExtendedCarbs.html"
+  walsh_dose_guide:
+    title: "Dose Guide for Insulin Pumps and CGMs"
+    publisher: "John Walsh, PA, CDTC (diabetesnet.com)"
+    url: "https://www.diabetesnet.com/pdfs/doseguide.pdf"
+
+rules:
+  time_below_range_max: 0.04      # consensus: under 4% of readings below 3.9 mmol/L
+  very_low_max: 0.01              # consensus: under 1% below 3.0 mmol/L
+  time_in_range_min: 0.70         # consensus: over 70% between 3.9 and 10.0 mmol/L
+  isf_rule_mmol: 94               # AAPS docs: ISF starting estimate = 94 / TDD (mmol/L per U)
+  carb_ratio_rule: 500            # Walsh: carb ratio = 500 / TDD (g per U)
+  basal_share: [0.40, 0.60]       # AAPS docs 40-50% of TDD, Walsh 45-60%
+  max_basal_multiplier: 4         # AAPS docs: max basal = 4 x highest scheduled basal
+  max_iob_basal_multiplier: 3     # AAPS docs: max IOB = average meal bolus + 3 x highest scheduled basal
+  autosens_default: [0.7, 1.2]    # AAPS default sensitivity ratio limits
+  min_cases_for_confidence: 10    # fewer cases than this makes a recommendation "low confidence"
+  min_days_for_metrics: 14        # consensus: 14 days of CGM data before time in range is judged
+
+settings:
+  target:
+    name: "Glucose target"
+    tab: "Target"
+    aaps_path: "Profile > Target (low and high)"
+    step: "0.3 to 0.5 mmol/L at a time"
+    rule: "Keep time below 3.9 mmol/L under 4% and below 3.0 under 1% before chasing highs. AAPS suggests a higher night target (about 6.5 mmol/L) to reduce overnight lows, and targets set before basal, ISF and carb ratio."
+    sources: [consensus_tir, aaps_profile, walsh_dose_guide]
+  basal:
+    name: "Basal rates"
+    tab: "Basal"
+    aaps_path: "Profile > Basal"
+    step: "10 to 20% per block, then wait 3 days"
+    rule: "With the loop running, a basal schedule that matches the need keeps net IOB near zero while fasting. If AAPS keeps adding temp basal with no food or bolus on board, the schedule is too low. Basal usually makes up 40 to 60% of the total daily dose."
+    sources: [aaps_profile, walsh_dose_guide]
+  isf:
+    name: "Insulin sensitivity factor (ISF)"
+    tab: "ISF"
+    aaps_path: "Profile > ISF"
+    step: "10% at a time, after basal is right"
+    rule: "A correction with no carbs on board should bring glucose to target over 4 to 5 hours without a low. Over-corrections and roller coasters while fasting mean ISF is set too low (too strong). The starting estimate is 94 / total daily dose."
+    sources: [aaps_profile, walsh_dose_guide]
+  carb_ratio:
+    name: "Carb ratio (IC)"
+    tab: "Carb ratio"
+    aaps_path: "Profile > IC"
+    step: "1 g/U at a time, per time block"
+    rule: "After a meal with counted carbs, glucose should be back within about 1.7 mmol/L of where it started once the meal's insulin has acted. Ending higher means the ratio is too weak (lower the number), ending lower means too strong (raise it). Fix lows first."
+    sources: [aaps_profile, walsh_dose_guide]
+  autosens:
+    name: "Autosens limits"
+    tab: "Autosens"
+    aaps_path: "Preferences > Sensitivity detection > Advanced > autosens max / min"
+    step: "lower max by 0.3 to 0.5 at a time, after the profile changes"
+    rule: "Autosens corrects day-to-day changes in sensitivity within 0.7 to 1.2 by default. A ratio that sits far above 1 most of the time means the profile is too weak; fixing the profile lets the limits come back towards the default."
+    sources: [aaps_features]
+  smb:
+    name: "SMB and UAM"
+    tab: "SMB"
+    aaps_path: "Preferences > OpenAPS SMB (after the SMB objective)"
+    step: "start with max minutes of basal for SMB at 30, raise by 15"
+    rule: "SMBs let AAPS respond to rises with small boluses instead of long high temps, and UAM should always be on when SMB is. Keep max minutes of basal for SMB at or below 90."
+    sources: [aaps_features]
+  max_iob:
+    name: "Max IOB"
+    tab: "Max IOB"
+    aaps_path: "Preferences > OpenAPS SMB > Max IOB"
+    step: "0.5 to 1 U at a time"
+    rule: "A starting point is the average meal bolus plus 3 times the highest scheduled basal. With SMB, max IOB includes bolus insulin."
+    sources: [aaps_features]
+  max_basal:
+    name: "Max basal"
+    tab: "Max basal"
+    aaps_path: "Preferences > OpenAPS SMB > Max U/h a temp basal can be set to"
+    step: "0.5 U/h at a time"
+    rule: "A starting point is 4 times the highest scheduled basal. AAPS also caps temps at 3 times the highest and 4 times the current scheduled basal by default."
+    sources: [aaps_features]
+  ecarbs:
+    name: "Extended carbs for fat and protein"
+    tab: "eCarbs"
+    aaps_path: "Treatments > Carbs > Duration"
+    step: "test on a few similar meals"
+    rule: "For fat- and protein-heavy meals, enter the slow part as extended carbs over 4 to 6 hours, starting 1 to 2 hours after the meal, so AAPS knows the carbs are slow. Use them with SMBs and Enable SMB with COB, as the AAPS documentation recommends: without SMBs the loop cannot deliver insulin fast enough for them."
+    sources: [aaps_ecarbs]

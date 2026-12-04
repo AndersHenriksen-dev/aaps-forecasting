@@ -1,0 +1,19 @@
+window_min,subset,method,n,lows,ROC_AUC,PR_AUC,precision@AAPS_recall,recall@AAPS_warnings,Brier
+30,all,AAPS selected curve,5686,479,0.94,0.63,0.494,0.808,
+30,all,AAPS any curve,5686,479,0.915,0.436,,,
+30,all,classifier,5686,479,0.939,0.773,0.562,0.827,0.038
+30,all,classifier + AAPS curves,5686,479,0.941,0.775,0.574,0.841,0.038
+30,not low now,AAPS selected curve,5423,256,0.906,0.373,0.313,0.648,
+30,not low now,AAPS any curve,5423,256,0.882,0.234,,,
+30,not low now,classifier,5423,256,0.892,0.455,0.383,0.684,0.035
+30,not low now,classifier + AAPS curves,5423,256,0.898,0.469,0.395,0.715,0.035
+30,not low now,onset classifier,5423,256,0.891,0.471,0.392,0.715,0.035
+60,all,AAPS selected curve,5678,697,0.872,0.502,0.444,0.74,
+60,all,AAPS any curve,5678,697,0.834,0.353,,,
+60,all,classifier,5678,697,0.874,0.665,0.396,0.717,0.071
+60,all,classifier + AAPS curves,5678,697,0.873,0.665,0.414,0.719,0.071
+60,not low now,AAPS selected curve,5417,474,0.832,0.346,0.324,0.622,
+60,not low now,AAPS any curve,5417,474,0.799,0.236,,,
+60,not low now,classifier,5417,474,0.821,0.41,0.28,0.591,0.069
+60,not low now,classifier + AAPS curves,5417,474,0.82,0.41,0.294,0.589,0.07
+60,not low now,onset classifier,5417,474,0.815,0.415,0.294,0.589,0.068

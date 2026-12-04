@@ -1,0 +1,17 @@
+# Read by lib/site/statistics.py and the Statistics page.
+agp_bin_minutes: 30            # the ambulatory glucose profile's time-of-day bins
+agp_percentiles: [5, 25, 50, 75, 95]  # consensus AGP: median, interquartile range and 5th to 95th percentile
+gmi_intercept: 3.31            # Bergenstal et al. 2018: GMI (%) = 3.31 + 0.02392 x mean glucose (mg/dL)
+gmi_slope_mgdl: 0.02392
+cv_target: 0.36                # consensus: a coefficient of variation at or below 36% is stable glucose
+min_day_coverage: 0.7          # consensus: a day counts once 70% of its CGM readings are there
+readings_per_day: 288          # one reading every 5 minutes
+schedule_tolerance: 0.05       # delivered basal within 5% of the schedule counts as "at schedule"
+meal_hours: 4                  # how long after a meal its glucose curve is followed
+meal_step_minutes: 10          # the curve's resolution
+min_meals_per_block: 3         # a mealtime needs this many clean meals before its average curve is shown
+meal_blocks:                   # local hours [start, end); the last one wraps past midnight
+  - {label: "Breakfast (05 to 11)", start: 5, end: 11}
+  - {label: "Lunch (11 to 16)", start: 11, end: 16}
+  - {label: "Dinner (16 to 22)", start: 16, end: 22}
+  - {label: "Late (22 to 05)", start: 22, end: 5}

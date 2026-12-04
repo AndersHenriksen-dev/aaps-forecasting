@@ -1,0 +1,2 @@
+# Read by lib/dosing/live.py.
+tolerance: 1.0e-6   # inputs closer than this count as the same; the phone writes them at full precision
