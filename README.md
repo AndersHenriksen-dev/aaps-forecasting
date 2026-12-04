@@ -292,3 +292,9 @@ The fork also shows the settings review. Under OpenAPS SMB → Settings review i
 6. **A learned controller would act earlier on rises but not differently before lows**, in shadow. Whether that would help can't be read from closed-loop data.
 
 Reproduce everything with `uv run aapsml retrain`. Summary results are in `reports/`.
+
+## Rights and use
+
+Copyright © 2026 Anders Henriksen. All rights reserved. The code is published to show my work, not as open source: no licence is granted to copy, modify, distribute or sell it. Get in touch if you would like to use part of it.
+
+This is a personal research project, not a medical device. Nothing in it is advice on insulin dosing or diabetes treatment, and none of it should be used to make treatment decisions.
